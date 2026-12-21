@@ -10,10 +10,15 @@ def apis = ['26.2':'0.161.2', '26.3':'0.161.0', '26.4':'0.169.4', '26.4.1':'0.17
 if (!apis.containsKey(target)) throw new GradleException("Unsupported Minecraft target: $target")
 
 repositories {
+    maven { url = 'https://maven.terraformersmc.com/releases/' ; content { includeGroup 'com.terraformersmc' } }
     mavenCentral()
 }
 
 dependencies {
+    def menuVersions = ['26.2':'20.0.5', '26.3':'21.0.3', '26.4':'22.0.0-rc.3', '26.4.1':'22.0.0-rc.3']
+    def menu = "com.terraformersmc:modmenu:${menuVersions[target]}"
+    compileOnly(menu) { transitive = false }
+    if (!project.hasProperty('withoutMenu')) runtimeOnly(menu) { transitive = false }
     minecraft "com.mojang:minecraft:${target}"
     implementation "net.fabricmc:fabric-loader:0.20.1"
     implementation "net.fabricmc.fabric-api:fabric-api:${apis[target]}+${target}"
@@ -38,6 +43,10 @@ processResources {
 }
 
 test { useJUnitPlatform() }
+
+jar {
+    from('LICENSE')
+}
 
 fabricApi {
     configureTests {

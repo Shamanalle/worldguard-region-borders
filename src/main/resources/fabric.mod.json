@@ -3,17 +3,21 @@
   "id": "regionlens",
   "version": "${version}",
   "name": "Region Lens",
-  "description": "View WorldGuard region bounds in your world. Press K for nearby regions, G to inspect and J to toggle the overlay.",
+  "description": "View WorldGuard region bounds in your world. Press K for nearby regions, U to inspect and J to toggle the overlay.",
   "authors": ["Shamanalle"],
   "contact": {
     "homepage": "https://github.com/Shamanalle/region-lens",
     "sources": "https://github.com/Shamanalle/region-lens",
     "issues": "https://github.com/Shamanalle/region-lens/issues"
   },
+  "license": "MIT",
+  "icon": "assets/regionlens/icon.png",
   "environment": "client",
   "entrypoints": {
-    "client": ["io.github.shamanalle.regionlens.RegionLens"]
+    "client": ["io.github.shamanalle.regionlens.RegionLens"],
+    "modmenu": ["io.github.shamanalle.regionlens.RegionLensModMenu"]
   },
+  "suggests": { "modmenu": "*" },
   "depends": {
     "fabricloader": ">=0.19.5",
     "minecraft": ">=26.2 <26.5",

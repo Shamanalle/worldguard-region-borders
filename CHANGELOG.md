@@ -1,0 +1,27 @@
+# Region Lens
+
+## 1.2.0
+
+### English
+
+- Open the new settings panel through **Mod Menu → Region Lens → Configure** or `/wgb settings`. Assign a key to open it directly.
+- Rebind each action, clear it with **×** or **Esc**, or restore one default. Hover over an amber binding to see the conflict.
+- Toggle the four-block grid and region names independently. Both preferences are saved locally.
+- Fresh installs use **U** to inspect, **K** for nearby plots and **J** to hide borders. Existing assignments are preserved. Reset the first row to change **G** to **U**.
+
+### Русский
+
+- Новое окно доступно через **Mod Menu → Region Lens → Настройки** и `/wgb settings`. Ему можно назначить свою клавишу.
+- Клавиши можно менять, убирать через **×** или **Esc** и сбрасывать по одной. При конфликте наведите мышь на оранжевое назначение.
+- Сетка и подписи включаются независимо и сохраняются между запусками.
+- Для новой установки **U** запрашивает текущий приват, **K** показывает доступные участки рядом, **J** скрывает границы. Прежние назначения сохраняются. Чтобы сменить **G** на **U**, сбросьте первую строку.
+
+## 1.1.0
+
+- **EN** Added nearby region discovery through accessible WorldGuard list pages. The overlay follows loaded chunks and effective view distance.
+- **RU** Добавлен режим всех доступных приватов. Границы обновляются по загруженным чанкам и дальности прорисовки.
+
+## 1.0.0
+
+- **EN** Initial Fabric release with WorldGuard chat parsing, regional outlines and manual boxes.
+- **RU** Первый выпуск для Fabric с разбором ответов WorldGuard, рамками и ручным вводом координат.

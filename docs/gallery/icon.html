@@ -1,0 +1,39 @@
+<!doctype html><meta charset="utf-8"><title>Region Lens</title>
+<style>body{margin:0}canvas{display:block;width:512px;height:512px;image-rendering:pixelated}</style>
+<canvas width="48" height="48"></canvas>
+<script>
+const ctx=document.querySelector('canvas').getContext('2d');
+const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
+function line(x1,y1,x2,y2,c,t=1){
+  const n=Math.max(Math.abs(x2-x1),Math.abs(y2-y1));
+  for(let i=0;i<=n;i++)rect(Math.round(x1+(x2-x1)*i/n),Math.round(y1+(y2-y1)*i/n),t,t,c);
+}
+const border='#324158', ink='#101725', violet='#9778ff', mint='#5cfce1', light='#d2fff5';
+for(let n=0;n<2;n++){
+  let c=n?ink:border;
+  rect(4,n,40,48-2*n,c);rect(2,2+n,44,44-2*n,c);rect(n,4,48-2*n,40,c);
+}
+for(let x=0;x<48;x+=5)for(let y=0;y<48;y+=5)if(x>3&&y>3&&x<45&&y<45)rect(x,y,1,1,'#202d42');
+for(let x=7;x<41;x++){
+  const h=Math.floor(Math.abs(23.5-x)/2);
+  rect(x,16+h,1,18-2*h,'#184957');
+  rect(x,34-h,1,5,x<24?'#214e68':'#443d7c');
+  for(let i=0;i<5;i++)if((Math.floor(x/3)+i*3)%7===0)rect(x,34-h+i,1,1,'#14283d');
+}
+for(let u=0;u<5;u++)for(let v=0;v<5;v++){
+  const x=24+(u-v)*3,y=18+(u+v)*1.5;
+  let c=['#269b9b','#32b9a2','#56c997','#2e9fa8','#5dd1aa'][(u*13+v*7+u*v)%5];
+  if(u===2||v===2)c='#98d9ce';
+  rect(x-3,Math.floor(y)+1,6,1,c);
+  rect(x-2,Math.floor(y),4,3,c);
+}
+line(6,25,23,34,mint,2);line(23,34,40,25,violet,2);
+line(6,31,23,40,'#4eafd0');line(23,40,41,31,'#695ec4');
+line(6,15,6,30,mint,2);line(40,15,40,30,violet,2);
+line(6,14,23,5,'#31c9bd',2);line(23,5,40,14,'#8975ff',2);
+line(6,14,23,23,mint,2);line(23,23,40,14,'#d5bbff',2);
+line(23,23,23,39,light,2);
+for(const [x,y] of [[6,14],[23,5],[40,14],[23,23],[23,39]])rect(x-1,y-1,4,4,light);
+rect(19,15,2,9,'#553c3e');rect(19,14,1,10,'#fff6b8');
+rect(20,14,7,5,'#ffc34a');rect(21,14,6,1,'#fff6c1');rect(27,15,2,5,'#f28a36');
+</script>

@@ -38,6 +38,7 @@ final class BorderRenderer {
             horizontal(r, r.top(), player, color);
         }
 
+        if (label == null) return;
         // Put a single name tag on the nearest vertical face, clear of the crosshair.
         double px = Math.clamp(x, r.minX(), r.east());
         double pz = Math.clamp(z, r.minZ(), r.south());

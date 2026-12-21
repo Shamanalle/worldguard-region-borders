@@ -26,5 +26,22 @@
   "regionlens.interrupted": "Загрузка прервана · проверьте доступ к /rg list и /rg info",
   "regionlens.emptyList": "Сервер вернул пустой список приватов",
   "regionlens.paused": "Запросы остановлены · загрузить заново — /wgb refresh",
-  "regionlens.more": "Ещё записей — %s"
+  "regionlens.more": "Ещё записей — %s",
+  "key.regionlens.settings": "Настройки Region Lens",
+  "regionlens.saveError": "Не удалось сохранить настройки",
+  "regionlens.ui.client": "Настройки клиента",
+  "regionlens.ui.keys": "ГОРЯЧИЕ КЛАВИШИ",
+  "regionlens.ui.inspect": "Текущий приват",
+  "regionlens.ui.all": "Все приваты рядом",
+  "regionlens.ui.toggle": "Показать / скрыть",
+  "regionlens.ui.settings": "Открыть настройки",
+  "regionlens.ui.grid": "Сетка и заливка",
+  "regionlens.ui.names": "Названия приватов",
+  "regionlens.ui.clear": "Снять назначение · %s",
+  "regionlens.ui.none": "Нет",
+  "regionlens.ui.press": "Клавиша…",
+  "regionlens.ui.bind": "%s · %s",
+  "regionlens.ui.conflict": "Уже назначено для «%s»",
+  "regionlens.ui.hint": "Выберите клавишу. Нажмите ×, чтобы убрать её.",
+  "regionlens.ui.capture": "Нажмите клавишу или кнопку мыши. Esc — убрать."
 }

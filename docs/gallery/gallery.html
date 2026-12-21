@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Region Lens gallery</title>
+<style>
+@font-face{font-family:Inter;src:url('fonts/Inter-latin.woff2');font-weight:100 900}
+*{box-sizing:border-box}
+body{margin:0;color:#f5f8ff;background:radial-gradient(ellipse at 83% 30%,#223449,transparent 58%),linear-gradient(116deg,#141c2b,#0d131e);font-family:Inter,sans-serif}
+main{width:1600px;height:900px;display:grid;grid-template-columns:403px 1fr;gap:50px;align-items:center;padding:72px;position:relative}
+article{position:relative}
+header{display:flex;align-items:center;gap:15px;color:#6af4d3;font-size:27px;font-weight:760}
+header img{width:55px;image-rendering:pixelated}
+h1{font-size:64px;font-weight:810;letter-spacing:-3px;line-height:1.04;margin:57px 0 25px}
+p{font-size:26px;letter-spacing:-.3px;line-height:1.46;color:#c4cede;font-weight:460;margin:0 0 42px}
+footer{display:flex;align-items:center;gap:16px;font-size:22px;font-weight:630;line-height:1.2;color:#deecfc}
+kbd{font:740 21px Inter;background:#1a303a;color:#75f2d4;border:1px solid #477973;padding:11px 17px;border-radius:9px;box-shadow:0 4px #203c42}
+figure{margin:0;border:2px solid #4d6176;border-radius:17px;overflow:hidden;background:#0d141e;box-shadow:0 15px 50px #01061388}
+figure img{display:block;width:100%;image-rendering:pixelated}
+aside{position:absolute;bottom:40px;left:72px;right:72px;border-top:1px solid #ffffff25;padding-top:22px;font-weight:530;font-size:21px;color:#96aec6;display:flex;justify-content:space-between}
+</style>
+<main><article><header><img src="../../icon.png">Region Lens</header><h1></h1><p></p><footer><kbd></kbd><span></span></footer></article><figure><img id="shot"></figure><aside><span>Minecraft Java · Fabric 26.2 – 26.4.1</span><span id="num"></span></aside></main>
+<script>
+const data={
+  regions:['See nearby claims','Compare plots in loaded chunks. The server decides which regions you can inspect.','K','Nearby regions','01','nearby'],
+  settings:['Make it yours','Change a shortcut, clear it with × or restore its default. Switch the grid and name tags on or off.','/wgb settings','or Mod Menu','02','settings'],
+  inspect:['Build up to the edge','The outline follows the outer face of the last claimed block. A line at your feet marks the boundary.','U','Inspect this plot','03','single']
+};
+const [h,p,k,action,n,img]=data[location.hash.slice(1)];
+for (const [q,s] of Object.entries({'h1':h,'p':p,'kbd':k,'footer span':action,'#num':n+'  /  03'}))document.querySelector(q).textContent=s;
+document.querySelector('#shot').src='../images/'+img+'.png';
+</script></html>

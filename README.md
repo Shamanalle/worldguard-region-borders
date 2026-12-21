@@ -1,64 +1,80 @@
-# Region Lens
+<p align="center"><img src="docs/images/social-preview.png" width="100%" alt="Region Lens · WorldGuard · Fabric"></p>
 
-Клиентский мод для **Minecraft Java 26.2–26.4.x на Fabric**. Нажмите **K**, чтобы увидеть доступные приваты в пределах прорисовки. **G** запросит текущий приват, **J** скроет или вернёт границы.
+<p align="center"><b>English</b> · <a href="README.ru.md">Русский</a></p>
 
-[Скачать JAR](https://github.com/Shamanalle/region-lens/releases/download/v1.1.0/region-lens-1.1.0.jar) · [Все версии](https://github.com/Shamanalle/region-lens/releases) · [Сообщить о проблеме](https://github.com/Shamanalle/region-lens/issues)
+<p align="center">
+<a href="https://github.com/Shamanalle/region-lens/releases/latest"><img alt="GitHub release" src="https://img.shields.io/github/v/release/Shamanalle/region-lens?logo=github&color=35b39a"></a>
+<a href="https://github.com/Shamanalle/region-lens/actions/workflows/build.yml"><img alt="Build" src="https://github.com/Shamanalle/region-lens/actions/workflows/build.yml/badge.svg"></a>
+<img alt="Minecraft 26.2–26.4.1" src="https://img.shields.io/badge/Minecraft-26.2%20%E2%80%93%2026.4.1-638dec">
+<img alt="Fabric" src="https://img.shields.io/badge/Fabric-client-8573d8">
+<a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-dca84d" alt="MIT"></a>
+</p>
 
-![Границы трёх соседних участков в тестовом мире Minecraft](docs/region-lens-all.png)
+# Region Lens · WorldGuard region borders
 
-## Установка
+Follow the line at your feet to build a fence on the last block of your claim. Compare neighbouring plots, inspect one region by name or mark two corners yourself.
 
-1. Установите [Fabric Loader](https://fabricmc.net/use/installer/) для вашей версии Minecraft. Для сборки и проверок использовались Loader 0.20.1 и Java 25.
-2. Скачайте [Fabric API](https://modrinth.com/mod/fabric-api/versions) под ту же версию игры.
-3. Положите Fabric API и `region-lens-1.1.0.jar` в папку `mods` выбранного профиля и запустите игру. На сервер устанавливать Region Lens не нужно.
+**[Download Region Lens 1.2.0](https://github.com/Shamanalle/region-lens/releases/download/v1.2.0/region-lens-fabric-1.2.0%2Bmc26.2-26.4.1.jar)** · [Fabric API](https://modrinth.com/mod/fabric-api/versions) · [Mod Menu](https://modrinth.com/mod/modmenu/versions) · [Changelog](CHANGELOG.md)
 
-## Все доступные приваты в прорисовке
-
-Нажмите **K** или введите `/wgb all`. Мод запрашивает [список регионов WorldGuard](https://worldguard.enginehub.org/en/latest/regions/commands/#list), а затем по очереди получает координаты регионов, рядом с которыми сервер показал кнопку `[Info]`. Границы появляются постепенно. Доступные страницы просматриваются один раз, с интервалом не менее двух секунд между командами. Большой список может загружаться несколько минут. Пользуйтесь режимом там, где правила сервера разрешают автоматические запросы.
-
-Мод показывает полученные регионы, которые пересекают загруженные чанки в пределах дальности прорисовки. При движении он обновляет видимые рамки локально. Вдали остаются контуры без сетки. Данные хранятся до смены мира или отключения.
-
-- **K** повторно останавливает запросы и возвращает ручной режим. **J** скрывает рамки и останавливает активную загрузку.
-- `/wgb refresh` заново запрашивает список, например после изменения привата.
-- Если WorldGuard выдаёт только ваши регионы, вы увидите только их и ранее заданные вручную границы. Если сервер блокирует команды или не отвечает, запросы прекращаются. На серверах с изменённым форматом списка можно использовать ручной режим.
-
-## Как увидеть отдельный приват
-
-Встаньте внутри привата и нажмите **G**. Мод один раз отправит [команду WorldGuard `/rg info`](https://worldguard.enginehub.org/en/latest/regions/commands/#information). Если сервер вывел несколько регионов, выберите нужный командой `/rg info имя` или `/wgb show имя`. Мод также распознаёт обычный ответ на ручной запрос.
-
-Бирюзовый контур проходит по внешним граням крайних блоков. Линия у ног помогает строить вплотную к границе. Сетка идёт с шагом в четыре блока. После запроса над панелью предметов появятся имя и размеры по X и Z.
-
-| Управление | Действие |
+| Three plots in view | Shortcuts and display settings |
 | --- | --- |
-| **K** или `/wgb all` | Переключить режим всех доступных приватов |
-| **G** или `/wgb` | Запросить текущий приват |
-| **J** или `/wgb toggle` | Скрыть или вернуть границы |
-| `/wgb grid` | Включить или убрать сетку и заливку |
-| `/wgb list` | Посмотреть названия и координаты |
-| `/wgb remove имя` | Убрать одну рамку |
-| `/wgb clear` | Убрать все рамки |
-| `/wgb box x1 y1 z1 x2 y2 z2` | Задать рамку вручную по двум блокам, в том числе в одиночном мире |
+| ![Nearby](docs/images/nearby.png) | ![Settings](docs/images/settings.png) |
 
-Пример ручного ввода — `/wgb box -10 64 20 5 80 35`. Порядок углов произвольный. Ручная рамка обозначена знаком `#`. Клавиши переназначаются в настройках управления в разделе **Region Lens**.
+## Quick start
 
-## Ограничения
+1. Install [Fabric Loader](https://fabricmc.net/use/installer/) and Fabric API for your version of **Minecraft Java**. Replace any older Region Lens JAR in the profile’s `mods` folder. Mod Menu is optional.
+2. On a WorldGuard server, stand inside a region and press **U**. For overlapping regions, use `/rg info <name>`.
+3. Press **K** to load nearby claims. Press it again to stop the lookup and return to your manually selected plots. **J** hides or restores the overlay.
 
-- Сервер должен разрешать просмотр региона и выводить координаты. Мод читает системные сообщения с полями `Region` и `Bounds` или их русскими аналогами. При нестандартном переводе используйте ручной ввод.
-- Для `cuboid` рамка точная. У `poly2d` известны только крайние точки. Оранжевый контур с пометкой «приблизительно» охватывает весь многоугольник и может захватывать блоки вне него. У глобального региона нет границ.
-- В ручном режиме отображаются восемь последних рамок. В режиме **K** этого ограничения нет.
-- Рамка показывает геометрию. Права на строительство зависят от флагов и других регионов.
+**Upgrading from 1.1?** Minecraft keeps existing assignments. If **G** opens Quick Actions, open `/wgb settings` and reset the first row to **U**.
 
-## Сборка и тестирование
+## Settings and shortcuts
 
-Нужен JDK 25. На Windows замените `./gradlew` на `.\gradlew.bat`.
+Open **Mods → Region Lens → Configure** in Mod Menu, or type `/wgb settings` in a world. The settings shortcut starts unbound. Select a key and press its replacement. Use **×** or **Esc** while listening to clear a binding. Hover over an amber binding to see the conflicting action. Reset restores one row without touching other mods.
+
+Grid and name visibility are saved in `config/regionlens.properties`. Key bindings use Minecraft’s standard control settings. Plot data stays in memory for the current world only.
+
+| Default | Command | What it does |
+| --- | --- | --- |
+| U | `/wgb` | Request the current plot with `/rg info` |
+| K | `/wgb all` | Switch between the accessible list and manual selection |
+| J | `/wgb toggle` | Hide or show borders. Hiding stops pending requests |
+| Unbound | `/wgb settings` | Edit bindings, grid, fill and names |
+| | `/wgb refresh` | Reload the accessible list |
+| | `/wgb show <id>` | Request one region by name |
+| | `/wgb grid` | Toggle the four-block grid and tint |
+| | `/wgb list` | Print up to 20 cached entries and their coordinates |
+| | `/wgb remove <id>` · `/wgb clear` | Remove one or all local outlines |
+| | `/wgb box -10 64 20 5 80 35` | Mark two inclusive corners, even in singleplayer |
+
+## What the server shares
+
+**K** makes one pass through [WorldGuard’s region list](https://worldguard.enginehub.org/en/latest/regions/commands/#list). The client reads pages of `/rg list` and requests `/rg info` for entries with an **[Info]** action. It waits at least two seconds between commands. Large lists take time. Use this mode only where automated commands are permitted.
+
+Regions appear as replies arrive. Moving around filters cached plots by loaded chunks and effective view distance without sending further movement-based queries. Manual mode keeps the last eight plots. Nearby mode has no eight-plot limit.
+
+- A server can restrict the list to your own plots. Hidden coordinates stay hidden. Missing permissions, a timeout or nonstandard chat formats may stop loading.
+- Rectangles are exact for cuboids. An **orange** outline around a polygon is its bounding box. Global regions have no boundary. The outline does not grant building rights.
+- English and Russian server replies are supported. If yours differs, [report a redacted sample](https://github.com/Shamanalle/region-lens/issues/new) or use the manual box.
+
+![One plot with grid and name](docs/images/single.png)
+
+## Versions and files
+
+| Minecraft Java | Loader | Download |
+| --- | --- | --- |
+| 26.2, 26.3, 26.4, 26.4.1 | Fabric + Fabric API, Java 25 | [`region-lens-fabric-1.2.0+mc26.2-26.4.1.jar`](https://github.com/Shamanalle/region-lens/releases/download/v1.2.0/region-lens-fabric-1.2.0%2Bmc26.2-26.4.1.jar) |
+
+Install on the client. A separate Region Lens server plugin is not needed. Mod Menu integration uses the version matching your game. WorldGuard runs on the multiplayer server.
+
+## Building and tests
+
+Use JDK 25. On Windows, use `.\gradlew.bat` instead of `./gradlew`.
 
 ```sh
 ./gradlew build
-./gradlew -Pmc=26.4 runClientGameTest
+./gradlew -Pmc=26.4.1 runClientGameTest
+./gradlew -Pmc=26.4 -PwithoutMenu runClientGameTest
 ```
 
-По умолчанию используется 26.2. Параметр `-Pmc` принимает `26.2`, `26.3`, `26.4` и `26.4.1`. Файлы сборки появятся в `build/libs`. Тест клиента создаёт отдельный плоский мир, имитирует ответы WorldGuard через системный чат и проверяет команды, отрисовку и клавиши J и K. Снимок сохраняется в `build/run/clientGameTest/screenshots`.
-
----
-
-**English** · A client-side Fabric mod that draws WorldGuard bounds from the server’s `/rg info` reply. Install Fabric API and the release JAR. Press **K** for all accessible regions in loaded chunks, **G** to inspect, **J** to toggle, or use `/rg info <id>` for overlapping regions. Orange outlines are approximate polygon envelopes. The server must allow access to region coordinates.
+The client test creates an isolated world, simulates WorldGuard messages, checks requests and key rebinding, and captures screenshots. No public server is contacted. See [Contributing](CONTRIBUTING.md) and [MIT license](LICENSE).

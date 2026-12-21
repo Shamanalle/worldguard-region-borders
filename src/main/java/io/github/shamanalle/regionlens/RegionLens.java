@@ -36,7 +36,10 @@ public final class RegionLens implements ClientModInitializer {
     private long nextProgress;
     private KeyMapping nearby;
     private boolean visible = true;
-    private boolean grid = true;
+    static final DisplaySettings display = new DisplaySettings();
+    static KeyMapping[] shortcuts;
+    private KeyMapping settings;
+    private boolean openSettings;
     private long nextRequest;
     private KeyMapping inspect;
     private KeyMapping toggle;
@@ -45,9 +48,13 @@ public final class RegionLens implements ClientModInitializer {
     public void onInitializeClient() {
         var category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("regionlens", "main"));
         // Numeric key codes changed in 26.3. Resolve them on the running client.
-        inspect = bind("inspect", "key.keyboard.g", category);
+        inspect = bind("inspect", "key.keyboard.u", category);
         toggle = bind("toggle", "key.keyboard.j", category);
         nearby = bind("all", "key.keyboard.k", category);
+        settings = KeyMappingHelper.registerKeyMapping(
+                new KeyMapping("key.regionlens.settings", InputConstants.UNKNOWN.getValue(), category));
+        shortcuts = new KeyMapping[]{inspect, nearby, toggle, settings};
+        display.load();
         ClientLevelEvents.AFTER_CLIENT_LEVEL_CHANGE.register((client, level) -> reset());
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
         ClientSendMessageEvents.COMMAND.register(command -> {
@@ -74,7 +81,7 @@ public final class RegionLens implements ClientModInitializer {
     }
 
     private void reset() {
-        all = reportDue = false;
+        openSettings = all = reportDue = false;
         survey.clear();
         regions.clear();
         reply.reset();
@@ -86,6 +93,13 @@ public final class RegionLens implements ClientModInitializer {
         if (client.level == null || client.player == null) {
             if (all || !regions.isEmpty() || !survey.regions().isEmpty()) reset();
             return;
+        }
+        while (settings.consumeClick()) {
+            if (client.gui.screen() == null) openSettings = true;
+        }
+        if (openSettings && client.gui.screen() == null) {
+            openSettings = false;
+            client.gui.setScreen(new SettingsScreen(null));
         }
         while (inspect.consumeClick()) {
             if (client.gui.screen() == null) request("");
@@ -122,7 +136,7 @@ public final class RegionLens implements ClientModInitializer {
     private void draw(Minecraft client, Region region, int index, RenderWindow window) {
         String label = region.approximate()
                 ? Component.translatable("regionlens.approx", region.name()).getString() : region.name();
-        BorderRenderer.draw(region, client.player.position(), BorderRenderer.color(region, index), grid, label, window);
+        BorderRenderer.draw(region, client.player.position(), BorderRenderer.color(region, index), display.grid, display.names ? label : null, window);
     }
 
     private int toggleAll() {
@@ -215,12 +229,17 @@ public final class RegionLens implements ClientModInitializer {
                         .executes(c -> request(""))
                         .then(literal("show").then(argument("id", StringArgumentType.greedyString())
                                 .executes(c -> request(StringArgumentType.getString(c, "id")))))
+                        .then(literal("settings").executes(c -> {
+                            openSettings = true;
+                            return 1;
+                        }))
                         .then(literal("all").executes(c -> toggleAll()))
                         .then(literal("refresh").executes(c -> refresh()))
                         .then(literal("toggle").executes(c -> toggle()))
                         .then(literal("grid").executes(c -> {
-                            grid = !grid;
-                            return notice(grid ? "gridOn" : "gridOff");
+                            display.grid = !display.grid;
+                            if (!display.save()) return notice("saveError");
+                            return notice(display.grid ? "gridOn" : "gridOff");
                         }))
                         .then(literal("clear").executes(c -> {
                             reset();
