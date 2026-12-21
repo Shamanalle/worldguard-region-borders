@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "regionlens",
+  "version": "${version}",
+  "name": "Region Lens",
+  "description": "View WorldGuard region bounds in your world. Press G to inspect and J to toggle the overlay.",
+  "authors": ["Shamanalle"],
+  "contact": {
+    "homepage": "https://github.com/Shamanalle/region-lens",
+    "sources": "https://github.com/Shamanalle/region-lens",
+    "issues": "https://github.com/Shamanalle/region-lens/issues"
+  },
+  "environment": "client",
+  "entrypoints": {
+    "client": ["io.github.shamanalle.regionlens.RegionLens"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": ">=26.2 <26.5",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

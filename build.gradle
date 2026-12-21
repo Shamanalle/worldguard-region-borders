@@ -1,0 +1,49 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.20.2'
+}
+
+group = 'io.github.shamanalle'
+version = project.mod_version
+
+def target = providers.gradleProperty('mc').getOrElse('26.2')
+def apis = ['26.2':'0.161.2', '26.3':'0.161.0', '26.4':'0.169.4', '26.4.1':'0.170.0']
+if (!apis.containsKey(target)) throw new GradleException("Unsupported Minecraft target: $target")
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${target}"
+    implementation "net.fabricmc:fabric-loader:0.20.1"
+    implementation "net.fabricmc.fabric-api:fabric-api:${apis[target]}+${target}"
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 25
+    options.compilerArgs += ['-Xlint:deprecation,unchecked', '-Werror']
+}
+
+processResources {
+    inputs.property 'version', version
+    filesMatching('fabric.mod.json') { expand(version: project.version) }
+}
+
+test { useJUnitPlatform() }
+
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'regionlens-test'
+        enableGameTests = false
+        enableClientGameTests = true
+    }
+}

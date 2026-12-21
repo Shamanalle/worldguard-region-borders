@@ -1,0 +1,18 @@
+{
+  "key.category.regionlens.main": "Region Lens",
+  "key.regionlens.inspect": "Inspect region (/rg info)",
+  "key.regionlens.toggle": "Show or hide borders",
+  "regionlens.name": "%s",
+  "regionlens.approx": "%s · approximate",
+  "regionlens.empty": "Press %s inside a region or use /rg info <id>",
+  "regionlens.missing": "No bounds received. Check chat or use /wgb box.",
+  "regionlens.solo": "WorldGuard needs a server. Try /wgb box in this world.",
+  "regionlens.invalid": "Use one region ID.",
+  "regionlens.on": "Borders visible",
+  "regionlens.off": "Borders hidden",
+  "regionlens.gridOn": "Grid enabled",
+  "regionlens.gridOff": "Outlines only",
+  "regionlens.cleared": "Borders cleared",
+  "regionlens.unknown": "No border saved for %s",
+  "regionlens.removed": "Removed border for %s"
+}

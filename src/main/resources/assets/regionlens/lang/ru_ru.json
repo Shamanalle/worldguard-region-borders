@@ -1,0 +1,18 @@
+{
+  "key.category.regionlens.main": "Region Lens",
+  "key.regionlens.inspect": "Запросить границы (/rg info)",
+  "key.regionlens.toggle": "Показать или скрыть границы",
+  "regionlens.name": "%s",
+  "regionlens.approx": "%s · приблизительно",
+  "regionlens.empty": "Нажмите %s внутри привата или введите /rg info <имя>",
+  "regionlens.missing": "Координаты не получены. Проверьте чат или введите /wgb box.",
+  "regionlens.solo": "WorldGuard работает на сервере. В этом мире используйте /wgb box.",
+  "regionlens.invalid": "Укажите имя одного привата.",
+  "regionlens.on": "Границы видны",
+  "regionlens.off": "Границы скрыты",
+  "regionlens.gridOn": "Сетка включена",
+  "regionlens.gridOff": "Только контуры",
+  "regionlens.cleared": "Все границы убраны",
+  "regionlens.unknown": "В списке нет привата %s",
+  "regionlens.removed": "Границы %s убраны"
+}
