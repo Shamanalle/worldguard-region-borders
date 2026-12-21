@@ -14,5 +14,17 @@
   "regionlens.gridOff": "Только контуры",
   "regionlens.cleared": "Все границы убраны",
   "regionlens.unknown": "В списке нет привата %s",
-  "regionlens.removed": "Границы %s убраны"
+  "regionlens.removed": "Границы %s убраны",
+  "key.regionlens.all": "Все доступные приваты в прорисовке",
+  "regionlens.starting": "Загружаю /rg list · остановить — %s",
+  "regionlens.manual": "Только выбранные приваты",
+  "regionlens.progress": "Страница %s/%s · загружено границ — %s",
+  "regionlens.progressLimited": "Список ограничен · %s/%s · границ — %s",
+  "regionlens.ownOnly": "Сервер показывает только ваши приваты · границ — %s",
+  "regionlens.limited": "Сервер ограничил список · доступно границ — %s",
+  "regionlens.complete": "Загружено границ — %s · обновить — /wgb refresh",
+  "regionlens.interrupted": "Загрузка прервана · проверьте доступ к /rg list и /rg info",
+  "regionlens.emptyList": "Сервер вернул пустой список приватов",
+  "regionlens.paused": "Запросы остановлены · загрузить заново — /wgb refresh",
+  "regionlens.more": "Ещё записей — %s"
 }

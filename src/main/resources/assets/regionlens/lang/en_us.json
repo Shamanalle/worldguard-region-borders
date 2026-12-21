@@ -14,5 +14,17 @@
   "regionlens.gridOff": "Outlines only",
   "regionlens.cleared": "Borders cleared",
   "regionlens.unknown": "No border saved for %s",
-  "regionlens.removed": "Removed border for %s"
+  "regionlens.removed": "Removed border for %s",
+  "key.regionlens.all": "All accessible regions in view",
+  "regionlens.starting": "Loading /rg list · %s to stop",
+  "regionlens.manual": "Manual borders only",
+  "regionlens.progress": "Page %s/%s · %s borders loaded",
+  "regionlens.progressLimited": "Restricted list %s/%s · %s borders",
+  "regionlens.ownOnly": "Server lists your own regions only · %s borders",
+  "regionlens.limited": "Server restricted the list · %s borders available",
+  "regionlens.complete": "Loaded %s borders · /wgb refresh to update",
+  "regionlens.interrupted": "Stopped · check /rg list and /rg info permissions",
+  "regionlens.emptyList": "Server returned no regions",
+  "regionlens.paused": "Requests stopped · /wgb refresh to reload",
+  "regionlens.more": "%s additional entries"
 }

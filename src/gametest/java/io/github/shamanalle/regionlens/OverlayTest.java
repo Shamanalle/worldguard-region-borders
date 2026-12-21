@@ -3,7 +3,10 @@ package io.github.shamanalle.regionlens;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
 import net.minecraft.gizmos.LineGizmo;
+import net.minecraft.gizmos.TextGizmo;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import net.minecraft.network.chat.Component;
 
 public final class OverlayTest implements FabricClientGameTest {
@@ -42,8 +45,7 @@ public final class OverlayTest implements FabricClientGameTest {
             connection.waitForClientboundPackets();
             context.waitFor(client -> client.getPerTickGizmos().stream()
                     .filter(g -> g.gizmo() instanceof LineGizmo).count() >= 12, 100);
-            context.waitTicks(215);
-            context.takeScreenshot("region-lens");
+            context.waitTicks(65);
             context.getInput().pressKey(InputConstants.KEY_J);
             context.waitFor(client -> client.getPerTickGizmos().stream()
                     .noneMatch(g -> g.gizmo() instanceof LineGizmo), 40);
@@ -53,6 +55,36 @@ public final class OverlayTest implements FabricClientGameTest {
             context.runOnClient(client -> client.getConnection().sendCommand("wgb clear"));
             context.waitFor(client -> client.getPerTickGizmos().stream()
                     .noneMatch(g -> g.gizmo() instanceof LineGizmo), 40);
+            var sent = new ConcurrentLinkedQueue<String>();
+            ClientSendMessageEvents.ALLOW_COMMAND.register(command -> {
+                if (!command.startsWith("rg ")) return true;
+                sent.add(command);
+                return false;
+            });
+            context.getInput().pressKey(InputConstants.KEY_K);
+            String[] commands = {"rg list 1", "rg info lakeside", "rg info garden", "rg info orchard"};
+            String[] messages = {
+                    "---------------- Regions ----------------\n1. lakeside [Info]\n2. + garden [Info]\n3. orchard [Info]",
+                    response,
+                    "Region: garden (type=cuboid, priority=0)\nBounds: (-15, -60, 15) -> (-9, -57, 22)",
+                    "Region: orchard (type=cuboid, priority=0)\nBounds: (9, -60, 15) -> (15, -57, 22)"
+            };
+            for (int i = 0; i < commands.length; i++) {
+                context.waitFor(client -> !sent.isEmpty(), 300);
+                String actual = sent.remove();
+                if (!commands[i].equals(actual)) throw new AssertionError("Unexpected command " + actual);
+                var message = Component.literal(messages[i]);
+                server.runOnServer(ignored -> connection.getServerPlayer().sendSystemMessage(message));
+                connection.waitForClientboundPackets();
+            }
+            context.waitFor(client -> client.getPerTickGizmos().stream()
+                    .filter(g -> g.gizmo() instanceof TextGizmo).count() >= 6, 80);
+            context.waitTicks(75);
+            context.takeScreenshot("region-lens-all");
+            context.getInput().pressKey(InputConstants.KEY_K);
+            context.waitFor(client -> client.getPerTickGizmos().stream()
+                    .noneMatch(g -> g.gizmo() instanceof LineGizmo), 40);
+            if (!sent.isEmpty()) throw new AssertionError("Unexpected extra query");
             context.runOnClient(client -> client.getConnection().sendCommand("wgb box -2 -60 3 2 -56 7"));
             context.waitFor(client -> client.getPerTickGizmos().stream()
                     .anyMatch(g -> g.gizmo() instanceof LineGizmo), 40);

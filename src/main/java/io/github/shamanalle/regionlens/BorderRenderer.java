@@ -7,7 +7,6 @@ import net.minecraft.world.phys.Vec3;
 
 /** Emits into Minecraft's per-tick collector. No render state or GPU buffers are retained. */
 final class BorderRenderer {
-    private static final double RANGE = 96;
     private static final int[] COLORS = {0xFF52F5CF, 0xFF88B4FF, 0xFFDD99FF, 0xFFFF85AE};
     private static final int APPROXIMATE = 0xFFFFAF4B;
 
@@ -15,19 +14,25 @@ final class BorderRenderer {
         return region.approximate() ? APPROXIMATE : COLORS[slot % COLORS.length];
     }
 
-    static void draw(Region r, Vec3 player, int color, boolean grid, String label) {
+    static void draw(Region r, Vec3 player, int color, boolean grid, String label, RenderWindow window) {
         double x = player.x, y = player.y, z = player.z;
-        if (x + RANGE < r.minX() || x - RANGE > r.east()
-                || z + RANGE < r.minZ() || z - RANGE > r.south()
-                || y + RANGE < r.minY() || y - RANGE > r.top()) return;
+        double range = window == null ? 96 : Math.max(96, window.distance() * 16);
+        double x0 = window == null ? x - range : window.minX();
+        double z0 = window == null ? z - range : window.minZ();
+        double x1 = window == null ? x + range : window.maxX();
+        double z1 = window == null ? z + range : window.maxZ();
+        if (x1 <= r.minX() || x0 >= r.east() || z1 <= r.minZ() || z0 >= r.south()
+                || y + range <= r.minY() || y - range >= r.top()) return;
 
-        double low = Math.max(y - RANGE, r.minY());
-        double high = Math.min(y + RANGE, r.top());
-        // U is the coordinate along the wall. Fixed is the perpendicular X or Z.
-        wall(true, r.minZ(), r.minX(), r.east(), low, high, x, y, z, color, grid);
-        wall(true, r.south(), r.minX(), r.east(), low, high, x, y, z, color, grid);
-        wall(false, r.minX(), r.minZ(), r.south(), low, high, z, y, x, color, grid);
-        wall(false, r.east(), r.minZ(), r.south(), low, high, z, y, x, color, grid);
+        double low = Math.max(y - range, r.minY());
+        double high = Math.min(y + range, r.top());
+        // Distant plots get outlines only. Avoid grids spanning hundreds of chunks.
+        grid &= window == null || (r.minX() < x + 48 && r.east() > x - 48
+                && r.minZ() < z + 48 && r.south() > z - 48);
+        if (r.minZ() >= z0) wall(true, r.minZ(), r.minX(), r.east(), low, high, x0, x1, y, range, color, grid);
+        if (r.south() <= z1) wall(true, r.south(), r.minX(), r.east(), low, high, x0, x1, y, range, color, grid);
+        if (r.minX() >= x0) wall(false, r.minX(), r.minZ(), r.south(), low, high, z0, z1, y, range, color, grid);
+        if (r.east() <= x1) wall(false, r.east(), r.minZ(), r.south(), low, high, z0, z1, y, range, color, grid);
         if (grid) {
             horizontal(r, r.minY(), player, color);
             horizontal(r, r.top(), player, color);
@@ -56,17 +61,15 @@ final class BorderRenderer {
     }
 
     private static void wall(boolean alongX, double fixed, double start, double end,
-                             double low, double high, double u, double y, double normal,
-                             int color, boolean grid) {
-        double distance = Math.abs(fixed - normal);
-        if (distance > RANGE || high <= low) return;
-        double a = Math.max(start, u - RANGE), b = Math.min(end, u + RANGE);
-        if (a >= b) return;
+                             double low, double high, double clipMin, double clipMax, double y,
+                             double range, int color, boolean grid) {
+        double a = Math.max(start, clipMin), b = Math.min(end, clipMax);
+        if (a >= b || high <= low) return;
         // Never draw an edge at the clipping plane.
         if (a == start) line(alongX, fixed, a, low, a, high, color, 2.5f);
         if (b == end) line(alongX, fixed, b, low, b, high, color, 2.5f);
-        if (low > y - RANGE) line(alongX, fixed, a, low, b, low, color, 2.5f);
-        if (high < y + RANGE) line(alongX, fixed, a, high, b, high, color, 2.5f);
+        if (low > y - range) line(alongX, fixed, a, low, b, low, color, 2.5f);
+        if (high < y + range) line(alongX, fixed, a, high, b, high, color, 2.5f);
 
         double feet = Math.floor(y) + 0.045;
         if (feet > low && feet < high) line(alongX, fixed, a, feet, b, feet, color, 2.5f);

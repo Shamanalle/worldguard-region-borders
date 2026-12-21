@@ -31,6 +31,10 @@ public final class RegionLens implements ClientModInitializer {
     private static final int MINT = 0x52F5CF;
     private final WorldGuardReply reply = new WorldGuardReply();
     private final SequencedMap<String, Region> regions = new LinkedHashMap<>();
+    private final RegionSurvey survey = new RegionSurvey();
+    private boolean all, sending, reportDue;
+    private long nextProgress;
+    private KeyMapping nearby;
     private boolean visible = true;
     private boolean grid = true;
     private long nextRequest;
@@ -43,11 +47,21 @@ public final class RegionLens implements ClientModInitializer {
         // Numeric key codes changed in 26.3. Resolve them on the running client.
         inspect = bind("inspect", "key.keyboard.g", category);
         toggle = bind("toggle", "key.keyboard.j", category);
+        nearby = bind("all", "key.keyboard.k", category);
         ClientLevelEvents.AFTER_CLIENT_LEVEL_CHANGE.register((client, level) -> reset());
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
-        ClientSendMessageEvents.COMMAND.register(command -> reply.command(command, Util.getMillis()));
+        ClientSendMessageEvents.COMMAND.register(command -> {
+            if (sending) return;
+            if (survey.running() && command.matches("(?iu)^/?(?:worldguard:)?(?:rg|region)\\s+.*")) {
+                survey.stop("paused");
+                reportDue = false;
+            }
+            reply.command(command, Util.getMillis());
+        });
+        ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) ->
+                overlay || !survey.running() || !survey.receive(message.getString(), Util.getMillis()));
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
-            if (!overlay && Minecraft.getInstance().level != null) {
+            if (!overlay && !survey.running() && Minecraft.getInstance().level != null) {
                 reply.accept(message.getString(), Util.getMillis()).ifPresent(this::show);
             }
         });
@@ -60,6 +74,8 @@ public final class RegionLens implements ClientModInitializer {
     }
 
     private void reset() {
+        all = reportDue = false;
+        survey.clear();
         regions.clear();
         reply.reset();
         nextRequest = 0;
@@ -68,7 +84,7 @@ public final class RegionLens implements ClientModInitializer {
 
     private void tick(Minecraft client) {
         if (client.level == null || client.player == null) {
-            if (!regions.isEmpty()) reset();
+            if (all || !regions.isEmpty() || !survey.regions().isEmpty()) reset();
             return;
         }
         while (inspect.consumeClick()) {
@@ -77,13 +93,75 @@ public final class RegionLens implements ClientModInitializer {
         while (toggle.consumeClick()) {
             if (client.gui.screen() == null) toggle();
         }
-        if (reply.expire(Util.getMillis())) notice("missing");
-        if (!visible || regions.isEmpty()) return;
-        int slot = 0;
-        for (Region region : regions.values()) {
-            String label = region.approximate()
-                    ? Component.translatable("regionlens.approx", region.name()).getString() : region.name();
-            BorderRenderer.draw(region, client.player.position(), BorderRenderer.color(region, slot++), grid, label);
+        while (nearby.consumeClick()) {
+            if (client.gui.screen() == null) toggleAll();
+        }
+        long now = Util.getMillis();
+        if (reply.expire(now)) notice("missing");
+        if (all && visible) updateSurvey(client, now);
+        if (!visible) return;
+
+        if (all) {
+            var pos = client.player.blockPosition();
+            var window = new RenderWindow(pos.getX() >> 4, pos.getZ() >> 4,
+                    client.options.getEffectiveRenderDistance());
+            RenderWindow.Loaded loaded = client.level.getChunkSource()::hasChunk;
+            for (Region region : survey.regions().values()) {
+                if (window.intersects(region, loaded)) draw(client, region, slot(region), window);
+            }
+        } else {
+            int index = 0;
+            for (Region region : regions.values()) draw(client, region, index++, null);
+        }
+    }
+
+    private static int slot(Region r) {
+        return Math.floorMod(r.name().toLowerCase(Locale.ROOT).hashCode(), 4);
+    }
+
+    private void draw(Minecraft client, Region region, int index, RenderWindow window) {
+        String label = region.approximate()
+                ? Component.translatable("regionlens.approx", region.name()).getString() : region.name();
+        BorderRenderer.draw(region, client.player.position(), BorderRenderer.color(region, index), grid, label, window);
+    }
+
+    private int toggleAll() {
+        if (all) {
+            survey.stop("paused");
+            all = reportDue = false;
+            return notice("manual");
+        }
+        return refresh();
+    }
+
+    private int refresh() {
+        if (survey.running()) return notice("progress", survey.page(), survey.pages(), survey.regions().size());
+        reply.reset();
+        all = visible = reportDue = true;
+        survey.start();
+        survey.regions().putAll(regions);
+        nextProgress = Util.getMillis() + 3000;
+        return notice("starting", nearby.getTranslatedKeyMessage());
+    }
+
+    private void updateSurvey(Minecraft client, long now) {
+        if (client.getConnection() == null) return;
+        String command = survey.next(now);
+        if (command != null) {
+            sending = true;
+            try {
+                client.getConnection().sendCommand(command);
+            } finally {
+                sending = false;
+            }
+        }
+        if (reportDue && !survey.running()) {
+            reportDue = false;
+            notice(survey.result(), survey.regions().size());
+        } else if (survey.running() && now >= nextProgress) {
+            notice(survey.limited() ? "progressLimited" : "progress",
+                    survey.page(), survey.pages(), survey.regions().size());
+            nextProgress = now + 3000;
         }
     }
 
@@ -102,10 +180,11 @@ public final class RegionLens implements ClientModInitializer {
 
     private int show(Region region) {
         String key = region.name().toLowerCase(Locale.ROOT);
+        if (all) survey.regions().put(key, region);
         regions.putLast(key, region);
         if (regions.size() > CAPACITY) regions.pollFirstEntry();
         visible = true;
-        int color = BorderRenderer.color(region, regions.size() - 1);
+        int color = BorderRenderer.color(region, all ? slot(region) : regions.size() - 1);
         var text = Component.translatable(region.approximate() ? "regionlens.approx" : "regionlens.name", region.name());
         text.append("  ·  " + region.width() + " × " + region.depth()).withColor(color & 0xFFFFFF);
         var player = Minecraft.getInstance().player;
@@ -114,8 +193,13 @@ public final class RegionLens implements ClientModInitializer {
     }
 
     private int toggle() {
-        if (regions.isEmpty()) return notice("empty", inspect.getTranslatedKeyMessage());
+        if (!all && regions.isEmpty()) return notice("empty", inspect.getTranslatedKeyMessage());
         visible = !visible;
+        if (!visible && survey.running()) {
+            survey.stop("paused");
+            reportDue = false;
+            return notice("paused");
+        }
         return notice(visible ? "on" : "off");
     }
 
@@ -131,6 +215,8 @@ public final class RegionLens implements ClientModInitializer {
                         .executes(c -> request(""))
                         .then(literal("show").then(argument("id", StringArgumentType.greedyString())
                                 .executes(c -> request(StringArgumentType.getString(c, "id")))))
+                        .then(literal("all").executes(c -> toggleAll()))
+                        .then(literal("refresh").executes(c -> refresh()))
                         .then(literal("toggle").executes(c -> toggle()))
                         .then(literal("grid").executes(c -> {
                             grid = !grid;
@@ -141,23 +227,33 @@ public final class RegionLens implements ClientModInitializer {
                             return notice("cleared");
                         }))
                         .then(literal("list").executes(c -> {
-                            if (regions.isEmpty()) return notice("empty", inspect.getTranslatedKeyMessage());
+                            var shown = all ? survey.regions() : regions;
+                            if (shown.isEmpty()) return notice("empty", inspect.getTranslatedKeyMessage());
                             int i = 0;
-                            for (Region r : regions.values()) {
+                            for (Region r : shown.values()) {
+                                if (i == 20) {
+                                    c.getSource().sendFeedback(Component.translatable("regionlens.more", shown.size() - i));
+                                    break;
+                                }
+                                i++;
                                 String row = "%s  (%d, %d, %d) → (%d, %d, %d)".formatted(
                                         r.name(), r.minX(), r.minY(), r.minZ(), r.maxX(), r.maxY(), r.maxZ());
-                                c.getSource().sendFeedback(Component.literal(row).withColor(BorderRenderer.color(r, i++) & 0xFFFFFF));
+                                c.getSource().sendFeedback(Component.literal(row).withColor(BorderRenderer.color(r, all ? slot(r) : i - 1) & 0xFFFFFF));
                             }
                             return 1;
                         }))
                         .then(literal("remove").then(argument("id", StringArgumentType.greedyString())
                                 .suggests((c, builder) -> {
-                                    regions.values().forEach(r -> builder.suggest(r.name()));
+                                    (all ? survey.regions() : regions).values().stream()
+                                            .filter(r -> r.name().startsWith(builder.getRemaining()))
+                                            .limit(50).forEach(r -> builder.suggest(r.name()));
                                     return builder.buildFuture();
                                 })
                                 .executes(c -> {
                                     String id = StringArgumentType.getString(c, "id").toLowerCase(Locale.ROOT);
-                                    return notice(regions.remove(id) == null ? "unknown" : "removed", id);
+                                    boolean found = regions.remove(id) != null;
+                                    if (all) found |= survey.regions().remove(id) != null;
+                                    return notice(found ? "removed" : "unknown", id);
                                 })))
                         .then(manualBox())));
     }

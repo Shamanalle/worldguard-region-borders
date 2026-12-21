@@ -3,7 +3,7 @@
   "id": "regionlens",
   "version": "${version}",
   "name": "Region Lens",
-  "description": "View WorldGuard region bounds in your world. Press G to inspect and J to toggle the overlay.",
+  "description": "View WorldGuard region bounds in your world. Press K for nearby regions, G to inspect and J to toggle the overlay.",
   "authors": ["Shamanalle"],
   "contact": {
     "homepage": "https://github.com/Shamanalle/region-lens",
