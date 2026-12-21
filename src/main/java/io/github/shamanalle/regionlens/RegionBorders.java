@@ -26,7 +26,7 @@ import static com.mojang.brigadier.arguments.IntegerArgumentType.getInteger;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.argument;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
 
-public final class RegionLens implements ClientModInitializer {
+public final class RegionBorders implements ClientModInitializer {
     private static final int CAPACITY = 8;
     private static final int MINT = 0x52F5CF;
     private final WorldGuardReply reply = new WorldGuardReply();

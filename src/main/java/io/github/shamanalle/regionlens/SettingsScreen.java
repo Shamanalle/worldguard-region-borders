@@ -23,7 +23,7 @@ final class SettingsScreen extends Screen {
     private static final int W = 296, H = 214;
     private final Screen parent;
     private final List<Control> controls = new ArrayList<>();
-    private final KeyMapping[] keys = RegionLens.shortcuts;
+    private final KeyMapping[] keys = RegionBorders.shortcuts;
     private final String[] actions = {"inspect", "all", "toggle", "settings"};
     private final Control[] binds = new Control[4], clears = new Control[4], resets = new Control[4];
     private Control grid, names;
@@ -31,7 +31,7 @@ final class SettingsScreen extends Screen {
     private boolean saveFailed;
 
     SettingsScreen(Screen parent) {
-        super(Component.literal("Region Lens"));
+        super(Component.literal("WorldGuard: Region Borders"));
         this.parent = parent;
     }
 
@@ -58,11 +58,11 @@ final class SettingsScreen extends Screen {
                     () -> assign(row, keys[row].getDefaultKey()));
         }
         grid = button(left + 12, top + 143, 134, tr("grid"), () -> {
-            RegionLens.display.grid = !RegionLens.display.grid;
+            RegionBorders.display.grid = !RegionBorders.display.grid;
             saveDisplay();
         });
         names = button(left + 150, top + 143, 134, tr("names"), () -> {
-            RegionLens.display.names = !RegionLens.display.names;
+            RegionBorders.display.names = !RegionBorders.display.names;
             saveDisplay();
         });
         button(left + 12, top + 183, 272, Component.translatable("gui.done"), this::onClose).primary = true;
@@ -76,7 +76,7 @@ final class SettingsScreen extends Screen {
     }
 
     private void saveDisplay() {
-        saveFailed = !RegionLens.display.save();
+        saveFailed = !RegionBorders.display.save();
         refresh();
     }
 
@@ -105,8 +105,8 @@ final class SettingsScreen extends Screen {
             clears[i].active = !key.isUnbound();
             resets[i].active = !key.isDefault();
         }
-        grid.checked = RegionLens.display.grid;
-        names.checked = RegionLens.display.names;
+        grid.checked = RegionBorders.display.grid;
+        names.checked = RegionBorders.display.names;
     }
 
     private void assign(int row, InputConstants.Key key) {
@@ -150,11 +150,16 @@ final class SettingsScreen extends Screen {
         g.outline(x, y, W, H, 0xFF37485A);
         g.fill(x + 1, y + 1, x + W - 1, y + 26, 0xFF192635);
         g.fill(x + 1, y + 1, x + 3, y + 26, MINT);
-        g.outline(x + 12, y + 10, 10, 10, 0xFFA994FF);
+        g.outline(x + 12, y + 10, 10, 10, 0xFFB19AFF);
         g.outline(x + 16, y + 6, 10, 10, MINT);
-        g.text(font, title.copy().withStyle(net.minecraft.ChatFormatting.BOLD), x + 32, y + 9, WHITE, false);
+        g.fill(x + 17, y + 11, x + 21, y + 15, 0xFFFFC45B);
+        Component heading = title.copy().withStyle(net.minecraft.ChatFormatting.BOLD);
+        if (font.width(heading) > W - 44) heading = title;
+        g.text(font, heading, x + 32, y + 9, WHITE, false);
         Component tag = tr("client");
-        g.text(font, tag, x + W - 12 - font.width(tag), y + 9, MINT, false);
+        if (font.width(heading) + font.width(tag) <= W - 52) {
+            g.text(font, tag, x + W - 12 - font.width(tag), y + 9, MINT, false);
+        }
         g.text(font, tr("keys"), x + 12, y + 31, DIM, false);
         for (int i = 0; i < actions.length; i++) {
             int row = y + 44 + 23 * i;

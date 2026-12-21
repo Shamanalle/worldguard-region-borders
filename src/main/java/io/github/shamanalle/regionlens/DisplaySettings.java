@@ -20,7 +20,7 @@ final class DisplaySettings {
             grid = Boolean.parseBoolean(values.getProperty("grid", "true"));
             names = Boolean.parseBoolean(values.getProperty("names", "true"));
         } catch (IOException | IllegalArgumentException e) {
-            LoggerFactory.getLogger("Region Lens").warn("Cannot read display settings", e);
+            LoggerFactory.getLogger("WorldGuard: Region Borders").warn("Cannot read display settings", e);
         }
     }
 
@@ -31,11 +31,11 @@ final class DisplaySettings {
         try {
             Files.createDirectories(file.getParent());
             try (var output = Files.newOutputStream(file)) {
-                values.store(output, "Region Lens");
+                values.store(output, "WorldGuard: Region Borders");
             }
             return true;
         } catch (IOException e) {
-            LoggerFactory.getLogger("Region Lens").warn("Cannot save display settings", e);
+            LoggerFactory.getLogger("WorldGuard: Region Borders").warn("Cannot save display settings", e);
             return false;
         }
     }

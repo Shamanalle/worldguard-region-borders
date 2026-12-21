@@ -1,66 +1,91 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><title>Region Lens</title>
+<html lang="en"><meta charset="utf-8"><title>WorldGuard: Region Borders</title>
 <style>
 @font-face{font-family:Inter;src:url('fonts/Inter-latin.woff2');font-weight:100 900}
 *{box-sizing:border-box}
-body{margin:0;background:#0e1420;color:#f3f6fa;font-family:Inter,sans-serif}
+body{margin:0;font-family:Inter,sans-serif;color:#f4f9ff}
 main{width:1280px;height:640px;position:relative;overflow:hidden;
-background:radial-gradient(ellipse at 68% 25%,#16323877,transparent 58%),radial-gradient(ellipse at 88% 81%,#25244888,transparent 55%),linear-gradient(112deg,#121a2a,#0c101b)}
-article{position:absolute;left:62px;top:76px;width:580px}
-header{display:flex;align-items:center;gap:17px;font-size:21px;font-weight:650;line-height:1.45;color:#69f1d0}
-header img{width:70px;image-rendering:pixelated}
-small{display:block;color:#a6b4c8;font-size:17px;letter-spacing:.1px;font-weight:480}
-h1{font-size:93px;line-height:1.04;letter-spacing:-5px;margin:32px 0 16px;font-weight:840}
-h1 span{color:#71f2d3}
-p{font-size:29px;font-weight:500;line-height:1.35;letter-spacing:-.7px;color:#d4deeb;margin:0;width:550px}
-nav{display:flex;gap:12px;margin:36px 0 0;font-size:18px;font-weight:640}
-nav div{display:flex;align-items:center;gap:9px}
-kbd{font:800 17px Inter;background:#21363e;color:#73f2d2;border:1px solid #437a77;box-shadow:0 3px #294648;border-radius:6px;padding:5px 10px}
-nav div+div{margin-left:10px}
-footer{font-size:19px;border-top:1px solid #354050;margin-top:43px;padding-top:20px;display:flex;gap:16px;align-items:center;color:#9faec2;width:488px;font-weight:500}
-b{color:#edf3fa;font-weight:690}
-svg{position:absolute;left:535px;top:-8px;}
+background:radial-gradient(ellipse at 75% 38%,#12454f 0,transparent 46%),
+radial-gradient(ellipse at 88% 73%,#26244b 0,transparent 42%),linear-gradient(112deg,#0e1a2c,#09111f 60%)}
+article{position:absolute;left:62px;top:66px}
+header{display:flex;align-items:center;gap:16px;font-size:19px;font-weight:650;line-height:1.55}
+header img{width:68px;image-rendering:pixelated}
+small{display:block;color:#a6bcd2;font-size:17px;font-weight:490}
+h1{font-size:77px;line-height:1.025;letter-spacing:-4px;margin:43px 0 25px;font-weight:840}
+h1 span{display:block;color:#72f5da}
+p{font-size:27px;font-weight:480;line-height:1.39;letter-spacing:-.6px;color:#c5d5e8;margin:0}
+nav{display:flex;gap:27px;margin:47px 0 0;font-size:19px;font-weight:620}
+nav div{display:flex;align-items:center;gap:10px}
+kbd{font:800 18px Inter;color:#ffd082;background:#2c2930;border:1px solid #8a653d;box-shadow:0 3px #544134;border-radius:6px;padding:7px 11px}
+svg{position:absolute;left:575px;top:0}
 </style>
-<main><svg width="775" height="700" viewBox="0 0 775 700"></svg>
-<article><header><img src="../../icon.png"><div>WorldGuard region borders<small>Client-side mod for Minecraft Java</small></div></header>
-<h1>Region <span>Lens</span></h1>
-<p>See where a claim ends<br>and the next one begins.</p>
-<nav><div><kbd>U</kbd>Inspect</div><div><kbd>K</kbd>Nearby</div><div><kbd>J</kbd>Hide</div></nav>
-<footer><b>Fabric</b> 26.2 – 26.4.1 <span>·</span> <b>Mod Menu</b> optional</footer></article></main>
+<main><svg width="705" height="640" viewBox="0 0 705 640" role="img" aria-label="Two neighbouring plots with a cottage, an orchard and a small pond"></svg>
+<article><header><img src="../../icon.png" alt=""><div>Fabric <b style="color:#647c94"> / </b> Client mod<small>Minecraft Java 26.2 – 26.4.1</small></div></header>
+<h1>WorldGuard:<span>Region Borders</span></h1>
+<p>See the last block of your claim.<br>Build right up to the edge.</p>
+<nav><div><kbd>U</kbd>Inspect</div><div><kbd>K</kbd>Nearby</div><div><kbd>J</kbd>Hide</div></nav></article></main>
 <script>
-const project=(x,y,z)=>[377+(x-z)*26,165+(x+z)*13-y*26];
+const project=(x,y,z)=>[360+(x-z)*26,181+(x+z)*13-y*26];
 const pos=a=>project(...a).join(',');
-let out='<defs><linearGradient id="fade"><stop stop-color="#fff" stop-opacity="0"/><stop offset="40%" stop-color="#fff"/></linearGradient><mask id="m"><rect width="100%" height="100%" fill="url(#fade)"/></mask></defs><g mask="url(#m)">';
+let out='<defs><radialGradient id="fade"><stop stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="m"><rect width="100%" height="100%" fill="url(#fade)"/></mask><filter id="light" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="7"/></filter></defs><g mask="url(#m)">';
 const poly=(points,c,stroke='none',w=1)=>out+='<polygon points="'+points.map(pos).join(' ')+'" fill="'+c+'" stroke="'+stroke+'" stroke-width="'+w+'" stroke-linejoin="round"/>';
 const line=(a,b,c,w=1)=>out+='<polyline points="'+pos(a)+' '+pos(b)+'" stroke="'+c+'" stroke-width="'+w+'"/>';
-for(let k=-15;k<35;k+=2){line([k,-1,-15],[k,-1,35],'#6da2ba19');line([-15,-1,k],[35,-1,k],'#6da2ba19')}
+for(let k=-15;k<35;k++){line([k,-1,-15],[k,-1,35],'#80cadd40');line([-15,-1,k],[35,-1,k],'#80cadd40')}
 out+='</g>';
 function cube(x,y,z,dx,dy,dz,colors){
  const X=x+dx,Y=y+dy,Z=z+dz;
  const [a,b,c,d,e,f,g,h]=[[x,Y,z],[X,Y,z],[X,Y,Z],[x,Y,Z],[x,y,z],[X,y,z],[X,y,Z],[x,y,Z]];
  poly([c,d,h,g],colors[1],colors[1]);poly([b,c,g,f],colors[2],colors[2]);poly([a,b,c,d],colors[0],colors[0]);
 }
-const green=['#58ae88','#479974','#539c80','#60ac88','#469776'];
+const green=['#69bc7c','#509970','#59ab79','#67b584','#50a46d'];
+const wood=['#c79556','#955a38','#633947'],sand=['#f2cd84','#c09a65','#86604b'];
+const glow=['#fffcd1','#ffde75','#ffac49'];
+const base=[[0,-2.5,0],[12,-2.5,0],[12,-2.5,12],[0,-2.5,12]];
+poly(base,'#040a1677','#15304d',2);
 for(let x=0;x<12;x++)for(let z=0;z<12;z++){
  const rand=Math.abs(Math.sin(x*92+z*13)*9999)|0;
- const water=x>=8&&x<11&&z>=3&&z<8;
- const road=z===8||x===6;
- const c=water?['#329bbb','#42a9be'][rand%2]:road?['#c8af84','#d2b988'][rand%2]:green[rand%5];
+ const water=x>=8&&x<11&&z>=3&&z<8&&!(x===8&&z===3);
+ const road=z===8||x===6||(x===3&&z>=6);
+ const c=water?['#33b4d2','#459ccd','#38aad0'][rand%3]:road?['#d7b17a','#e6c690','#dab880'][rand%3]:green[rand%5];
  cube(x,-1.7,z,1,1.4,1,['#443b42',['#594954','#655361','#785d61'][rand%3],['#3a3548','#49394c'][rand%2]]);
  cube(x,-.3,z,1,.3,1,[c,road?'#9c7353':'#31765e',road?'#78583d':'#255b53']);
+ if(water&&(x+z)%2)cube(x+.22,.01,z+.4,.48,.015,.11,['#a6edf2','#58c5db','#58c5db']);
+ if(x+z>14&&!road&&!water&&rand%3===0)cube(x+.39,0,z+.31,.18,.23,.18,rand%2?glow:['#fff3ee','#ffa4aa','#e57a9d']);
 }
 function plot(x,z,w,d,h,color){
  let points=[[x,0,z],[x+w,0,z],[x+w,0,z+d],[x,0,z+d]],top=points.map(([X,Y,Z])=>[X,h,Z]);
- poly(points,color+'17',color,3);poly(top,color+'0b',color,3);
+ out+='<g filter="url(#light)" opacity=".55">';
+ poly(points,'none',color,5);poly(top,'none',color,6);out+='</g>';
+ poly(points,color+'0b',color,3);poly(top,color+'08',color,3);
  for(let i=0;i<4;i++){let j=(i+1)%4;poly([points[i],points[j],top[j],top[i]],color+'07');line(points[i],top[i],color,3)}
- for(let i=1;i<h;i++)for(let j=0;j<4;j++){let a=points[j].slice(),b=points[(j+1)%4].slice();a[1]=b[1]=i;line(a,b,color+'4c')}
+ for(let i=1;i<h;i++)for(let j=0;j<4;j++){let a=points[j].slice(),b=points[(j+1)%4].slice();a[1]=b[1]=i;line(a,b,color+'40')}
  for(let a of [...points,...top]){let [u,v]=project(...a);out+='<rect x="'+(u-4)+'" y="'+(v-4)+'" width="8" height="8" fill="#ecffff" stroke="'+color+'" stroke-width="2"/>'}
 }
-function tree(x,z){cube(x,0,z,.55,2,.55,['#997252','#795137','#47332e']);cube(x-.8,1.4,z-.8,2.1,1.4,2.1,['#97cf71','#528950','#335f4b']);cube(x-.36,2.8,z-.36,1.24,.8,1.24,['#a4d77e','#75ad5c','#437751'])}
-tree(2,3);tree(4,5.5);tree(2.2,9.5);
-for(let z of [1,9]){cube(7,0,z,.34,1.35,.34,['#987544','#8b654e','#644534']);cube(6.78,1.35,z-.22,.8,.8,.8,['#ffef9f','#ffca60','#e88b44'])}
-plot(.13,1,5.75,6.85,4,'#67f6d4');plot(7.13,2,4.7,5.85,3,'#b49afe');plot(4.15,9.1,6.7,2.75,2,'#83bcff');
-function tag(x,y,color,label){out+='<g transform="translate('+x+' '+y+')"><rect x="-62" y="-18" width="124" height="36" rx="8" fill="#0c1421" stroke="'+color+'"/><text fill="'+color+'" text-anchor="middle" y="6" style="font:650 17px Inter">'+label+'</text></g>'}
-tag(307,85,'#67f6d4','Orchard');tag(576,176,'#b49afe','Lakeside');tag(302,338,'#83bcff','Market');
+function tree(x,z,t=1){
+ cube(x,0,z,.45,t*2,.45,wood);
+ for(let [y,w,c] of [[1,2.1,['#85d484','#398563','#236054']],[1.87,1.53,['#93d470','#509c53','#327254']],[2.65,.91,['#bae47e','#70b05a','#488954']]]){
+   cube(x+.22-w*t/2,y*t,z+.22-w*t/2,w*t,.87*t,w*t,c);
+ }
+}
+function cottage(x,z){
+ cube(x,0,z,3.8,2.3,3,['#ddbc8b','#ffe6ab','#c88e68']);
+ for(let i of [0,3.55])for(let j of [0,2.75])cube(x+i,0,z+j,.28,2.48,.28,wood);
+ cube(x+1.44,.01,z+3,.92,1.58,.1,wood);
+ cube(x+1.67,.76,z+3.1,.09,.09,.09,glow);
+ for(let i of [.45,2.62]){cube(x+i,.72,z+3,.73,.81,.09,wood);cube(x+i+.08,.82,z+3.1,.56,.58,.04,glow)}
+ for(let i of [.6,1.65])cube(x+3.81,.72,z+i,.08,.84,.74,glow);
+ for(let i=0;i<5;i++){
+  const y=2.2+i*.4;
+  cube(x+i*.44,y,z,3.8-i*.88,.4,3,sand);
+  for(let j of [i*.46-.38,3.61-i*.46])cube(x+j,y,z-.35,.65,.42,3.7,['#fa8657','#be5040','#8a3c48']);
+ }
+ cube(x+2.75,3.75,z+.31,.51,.86,.54,['#aab0bb','#888aaa','#615f78']);
+}
+tree(1.05,1.2,.9);cottage(1.35,2.6);tree(8.3,1.3,1.07);tree(10.3,1.9,.8);
+tree(1.2,9.7,.91);tree(3.35,10.05,.72);
+for(let [x,z] of [[5,7],[7,9],[9.6,9],[5,1]]){cube(x,0,z,.23,1.12,.23,wood);cube(x-.16,1.1,z-.15,.55,.63,.55,glow);cube(x-.2,1.73,z-.2,.65,.12,.65,wood)}
+for(let i=0;i<4;i++)cube(7.5+i,0,10.75,.15,.68,.15,wood);
+cube(7.5,.4,10.75,3.16,.14,.12,wood);
+plot(.13,1,5.75,6.85,5.15,'#67f6d4');plot(7.13,.6,4.7,7.25,4,'#c0a3ff');
 document.querySelector('svg').innerHTML=out;
 </script></html>

@@ -16,6 +16,9 @@ import net.fabricmc.loader.api.FabricLoader;
 public final class OverlayTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
+        String displayName = FabricLoader.getInstance().getModContainer("regionlens")
+                .orElseThrow().getMetadata().getName();
+        if (!"WorldGuard: Region Borders".equals(displayName)) throw new AssertionError(displayName);
         if (FabricLoader.getInstance().isModLoaded("modmenu")) {
             context.runOnClient(client -> {
                 var parent = client.gui.screen();
@@ -28,6 +31,7 @@ public final class OverlayTest implements FabricClientGameTest {
                     throw new AssertionError("Mod Menu integration failed", e);
                 }
                 if (!(factoryResult instanceof SettingsScreen settings)) throw new AssertionError("Missing Mod Menu screen");
+                if (!settings.getTitle().getString().equals(displayName)) throw new AssertionError("Wrong screen title");
                 client.gui.setScreen(settings);
                 settings.onClose();
                 if (client.gui.screen() != parent) throw new AssertionError("Did not return to Mod Menu parent");
@@ -88,7 +92,7 @@ public final class OverlayTest implements FabricClientGameTest {
             context.waitFor(client -> client.getPerTickGizmos().stream()
                     .filter(g -> g.gizmo() instanceof LineGizmo).count() >= 12, 100);
             context.waitTicks(215);
-            context.takeScreenshot("region-lens-single");
+            context.takeScreenshot("worldguard-region-borders-single");
             context.getInput().pressKey(InputConstants.KEY_J);
             context.waitFor(client -> client.getPerTickGizmos().stream()
                     .noneMatch(g -> g.gizmo() instanceof LineGizmo), 40);
@@ -123,25 +127,25 @@ public final class OverlayTest implements FabricClientGameTest {
             context.waitFor(client -> client.getPerTickGizmos().stream()
                     .filter(g -> g.gizmo() instanceof TextGizmo).count() >= 6, 80);
             context.waitTicks(75);
-            context.takeScreenshot("region-lens-all");
+            context.takeScreenshot("worldguard-region-borders-all");
             context.runOnClient(client -> client.getConnection().sendCommand("wgb settings"));
             context.waitForScreen(SettingsScreen.class);
             context.getInput().setCursorPos(4, 4);
             context.waitTicks(10);
-            context.takeScreenshot("region-lens-settings");
+            context.takeScreenshot("worldguard-region-borders-settings");
             context.runOnClient(client -> click(client.gui.screen(), 165, 122));
             context.getInput().pressKey(InputConstants.KEY_Y);
-            context.waitFor(client -> RegionLens.shortcuts[3].saveString().equals("key.keyboard.y"), 40);
+            context.waitFor(client -> RegionBorders.shortcuts[3].saveString().equals("key.keyboard.y"), 40);
             context.runOnClient(client -> click(client.gui.screen(), 215, 122));
-            context.waitFor(client -> RegionLens.shortcuts[3].isUnbound(), 40);
+            context.waitFor(client -> RegionBorders.shortcuts[3].isUnbound(), 40);
             context.runOnClient(client -> click(client.gui.screen(), 165, 53));
             context.getInput().pressKey(InputConstants.KEY_ESCAPE);
-            context.waitFor(client -> RegionLens.shortcuts[0].isUnbound(), 40);
+            context.waitFor(client -> RegionBorders.shortcuts[0].isUnbound(), 40);
             context.runOnClient(client -> click(client.gui.screen(), 255, 53));
-            context.waitFor(client -> RegionLens.shortcuts[0].isDefault(), 40);
+            context.waitFor(client -> RegionBorders.shortcuts[0].isDefault(), 40);
             context.runOnClient(client -> {
                 click(client.gui.screen(), 50, 152);
-                if (RegionLens.display.grid) throw new AssertionError("Grid toggle");
+                if (RegionBorders.display.grid) throw new AssertionError("Grid toggle");
                 click(client.gui.screen(), 50, 152);
                 click(client.gui.screen(), 140, 191);
             });

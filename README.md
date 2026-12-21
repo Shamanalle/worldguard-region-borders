@@ -1,20 +1,20 @@
-<p align="center"><img src="docs/images/social-preview.png" width="100%" alt="Region Lens · WorldGuard · Fabric"></p>
+<p align="center"><img src="docs/images/social-preview.png" width="100%" alt="WorldGuard: Region Borders · Fabric"></p>
 
 <p align="center"><b>English</b> · <a href="README.ru.md">Русский</a></p>
 
 <p align="center">
-<a href="https://github.com/Shamanalle/region-lens/releases/latest"><img alt="GitHub release" src="https://img.shields.io/github/v/release/Shamanalle/region-lens?logo=github&color=35b39a"></a>
-<a href="https://github.com/Shamanalle/region-lens/actions/workflows/build.yml"><img alt="Build" src="https://github.com/Shamanalle/region-lens/actions/workflows/build.yml/badge.svg"></a>
+<a href="https://github.com/Shamanalle/worldguard-region-borders/releases/latest"><img alt="GitHub release" src="https://img.shields.io/github/v/release/Shamanalle/worldguard-region-borders?logo=github&color=35b39a"></a>
+<a href="https://github.com/Shamanalle/worldguard-region-borders/actions/workflows/build.yml"><img alt="Build" src="https://github.com/Shamanalle/worldguard-region-borders/actions/workflows/build.yml/badge.svg"></a>
 <img alt="Minecraft 26.2–26.4.1" src="https://img.shields.io/badge/Minecraft-26.2%20%E2%80%93%2026.4.1-638dec">
 <img alt="Fabric" src="https://img.shields.io/badge/Fabric-client-8573d8">
 <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-dca84d" alt="MIT"></a>
 </p>
 
-# Region Lens · WorldGuard region borders
+# WorldGuard: Region Borders
 
 Follow the line at your feet to build a fence on the last block of your claim. Compare neighbouring plots, inspect one region by name or mark two corners yourself.
 
-**[Download Region Lens 1.2.0](https://github.com/Shamanalle/region-lens/releases/download/v1.2.0/region-lens-fabric-1.2.0%2Bmc26.2-26.4.1.jar)** · [Fabric API](https://modrinth.com/mod/fabric-api/versions) · [Mod Menu](https://modrinth.com/mod/modmenu/versions) · [Changelog](CHANGELOG.md)
+**[Download WorldGuard: Region Borders 1.2.1](https://github.com/Shamanalle/worldguard-region-borders/releases/download/v1.2.1/worldguard-region-borders-fabric-1.2.1%2Bmc26.2-26.4.1.jar)** · [Fabric API](https://modrinth.com/mod/fabric-api/versions) · [Mod Menu](https://modrinth.com/mod/modmenu/versions) · [Changelog](CHANGELOG.md)
 
 | Three plots in view | Shortcuts and display settings |
 | --- | --- |
@@ -22,7 +22,7 @@ Follow the line at your feet to build a fence on the last block of your claim. C
 
 ## Quick start
 
-1. Install [Fabric Loader](https://fabricmc.net/use/installer/) and Fabric API for your version of **Minecraft Java**. Replace any older Region Lens JAR in the profile’s `mods` folder. Mod Menu is optional.
+1. Install [Fabric Loader](https://fabricmc.net/use/installer/) and Fabric API for your version of **Minecraft Java**. Place the JAR in your profile’s `mods` folder. Remove the previous version first, including any `region-lens-*.jar`. Your controls and display settings carry over. Mod Menu is optional.
 2. On a WorldGuard server, stand inside a region and press **U**. For overlapping regions, use `/rg info <name>`.
 3. Press **K** to load nearby claims. Press it again to stop the lookup and return to your manually selected plots. **J** hides or restores the overlay.
 
@@ -30,7 +30,7 @@ Follow the line at your feet to build a fence on the last block of your claim. C
 
 ## Settings and shortcuts
 
-Open **Mods → Region Lens → Configure** in Mod Menu, or type `/wgb settings` in a world. The settings shortcut starts unbound. Select a key and press its replacement. Use **×** or **Esc** while listening to clear a binding. Hover over an amber binding to see the conflicting action. Reset restores one row without touching other mods.
+Open **Mods → WorldGuard: Region Borders → Configure** in Mod Menu, or type `/wgb settings` in a world. The settings shortcut starts unbound. Select a key and press its replacement. Use **×** or **Esc** while listening to clear a binding. Hover over an amber binding to see the conflicting action. Reset restores one row without touching other mods.
 
 Grid and name visibility are saved in `config/regionlens.properties`. Key bindings use Minecraft’s standard control settings. Plot data stays in memory for the current world only.
 
@@ -55,7 +55,7 @@ Regions appear as replies arrive. Moving around filters cached plots by loaded c
 
 - A server can restrict the list to your own plots. Hidden coordinates stay hidden. Missing permissions, a timeout or nonstandard chat formats may stop loading.
 - Rectangles are exact for cuboids. An **orange** outline around a polygon is its bounding box. Global regions have no boundary. The outline does not grant building rights.
-- English and Russian server replies are supported. If yours differs, [report a redacted sample](https://github.com/Shamanalle/region-lens/issues/new) or use the manual box.
+- English and Russian server replies are supported. If yours differs, [report a redacted sample](https://github.com/Shamanalle/worldguard-region-borders/issues/new) or use the manual box.
 
 ![One plot with grid and name](docs/images/single.png)
 
@@ -63,9 +63,9 @@ Regions appear as replies arrive. Moving around filters cached plots by loaded c
 
 | Minecraft Java | Loader | Download |
 | --- | --- | --- |
-| 26.2, 26.3, 26.4, 26.4.1 | Fabric + Fabric API, Java 25 | [`region-lens-fabric-1.2.0+mc26.2-26.4.1.jar`](https://github.com/Shamanalle/region-lens/releases/download/v1.2.0/region-lens-fabric-1.2.0%2Bmc26.2-26.4.1.jar) |
+| 26.2, 26.3, 26.4, 26.4.1 | Fabric + Fabric API, Java 25 | [`worldguard-region-borders-fabric-1.2.1+mc26.2-26.4.1.jar`](https://github.com/Shamanalle/worldguard-region-borders/releases/download/v1.2.1/worldguard-region-borders-fabric-1.2.1%2Bmc26.2-26.4.1.jar) |
 
-Install on the client. A separate Region Lens server plugin is not needed. Mod Menu integration uses the version matching your game. WorldGuard runs on the multiplayer server.
+This independent client mod works with WorldGuard on the server. No additional server plugin is needed. Use the Mod Menu version matching your game.
 
 ## Building and tests
 

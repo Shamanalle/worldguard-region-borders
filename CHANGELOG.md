@@ -1,17 +1,22 @@
-# Region Lens
+# WorldGuard: Region Borders
+
+## 1.2.1
+
+- **EN** New title in Fabric, Mod Menu, the shortcut editor and Controls. A new shield icon, cover and gallery show the same border colours as the settings panel. Replace the previous JAR. Your shortcuts and display settings carry over.
+- **RU** Обновлены название в Fabric, Mod Menu и настройках клавиш, иконка, обложка и галерея. При обновлении замените старый JAR. Назначения клавиш и настройки отображения сохранятся.
 
 ## 1.2.0
 
 ### English
 
-- Open the new settings panel through **Mod Menu → Region Lens → Configure** or `/wgb settings`. Assign a key to open it directly.
+- Open the new settings panel through **Mod Menu** or `/wgb settings`. Assign a key to open it directly.
 - Rebind each action, clear it with **×** or **Esc**, or restore one default. Hover over an amber binding to see the conflict.
 - Toggle the four-block grid and region names independently. Both preferences are saved locally.
 - Fresh installs use **U** to inspect, **K** for nearby plots and **J** to hide borders. Existing assignments are preserved. Reset the first row to change **G** to **U**.
 
 ### Русский
 
-- Новое окно доступно через **Mod Menu → Region Lens → Настройки** и `/wgb settings`. Ему можно назначить свою клавишу.
+- Новое окно доступно через **Mod Menu** и `/wgb settings`. Ему можно назначить свою клавишу.
 - Клавиши можно менять, убирать через **×** или **Esc** и сбрасывать по одной. При конфликте наведите мышь на оранжевое назначение.
 - Сетка и подписи включаются независимо и сохраняются между запусками.
 - Для новой установки **U** запрашивает текущий приват, **K** показывает доступные участки рядом, **J** скрывает границы. Прежние назначения сохраняются. Чтобы сменить **G** на **U**, сбросьте первую строку.

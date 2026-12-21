@@ -2,20 +2,20 @@
   "schemaVersion": 1,
   "id": "regionlens",
   "version": "${version}",
-  "name": "Region Lens",
-  "description": "View WorldGuard region bounds in your world. Press K for nearby regions, U to inspect and J to toggle the overlay.",
+  "name": "WorldGuard: Region Borders",
+  "description": "See WorldGuard claim borders and names. Press K for nearby regions, U to inspect a plot and J to hide the overlay.",
   "authors": ["Shamanalle"],
   "contact": {
-    "homepage": "https://github.com/Shamanalle/region-lens",
-    "sources": "https://github.com/Shamanalle/region-lens",
-    "issues": "https://github.com/Shamanalle/region-lens/issues"
+    "homepage": "https://github.com/Shamanalle/worldguard-region-borders",
+    "sources": "https://github.com/Shamanalle/worldguard-region-borders",
+    "issues": "https://github.com/Shamanalle/worldguard-region-borders/issues"
   },
   "license": "MIT",
   "icon": "assets/regionlens/icon.png",
   "environment": "client",
   "entrypoints": {
-    "client": ["io.github.shamanalle.regionlens.RegionLens"],
-    "modmenu": ["io.github.shamanalle.regionlens.RegionLensModMenu"]
+    "client": ["io.github.shamanalle.regionlens.RegionBorders"],
+    "modmenu": ["io.github.shamanalle.regionlens.RegionBordersModMenu"]
   },
   "suggests": { "modmenu": "*" },
   "depends": {

@@ -1,4 +1,4 @@
-# Contributing to Region Lens
+# Contributing to WorldGuard: Region Borders
 
 For bug reports, include the Minecraft, Fabric Loader and Fabric API versions. If the problem concerns settings, include the Mod Menu version and whether it happens with `/wgb settings` too.
 

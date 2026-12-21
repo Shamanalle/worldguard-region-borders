@@ -1,5 +1,5 @@
 {
-  "key.category.regionlens.main": "Region Lens",
+  "key.category.regionlens.main": "WorldGuard: Region Borders",
   "key.regionlens.inspect": "Запросить границы (/rg info)",
   "key.regionlens.toggle": "Показать или скрыть границы",
   "regionlens.name": "%s",
@@ -27,9 +27,9 @@
   "regionlens.emptyList": "Сервер вернул пустой список приватов",
   "regionlens.paused": "Запросы остановлены · загрузить заново — /wgb refresh",
   "regionlens.more": "Ещё записей — %s",
-  "key.regionlens.settings": "Настройки Region Lens",
+  "key.regionlens.settings": "Настройки WorldGuard: Region Borders",
   "regionlens.saveError": "Не удалось сохранить настройки",
-  "regionlens.ui.client": "Настройки клиента",
+  "regionlens.ui.client": "Клиент",
   "regionlens.ui.keys": "ГОРЯЧИЕ КЛАВИШИ",
   "regionlens.ui.inspect": "Текущий приват",
   "regionlens.ui.all": "Все приваты рядом",

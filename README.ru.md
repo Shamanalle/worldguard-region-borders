@@ -1,20 +1,20 @@
-<p align="center"><img src="docs/images/social-preview.png" width="100%" alt="Region Lens · WorldGuard · Fabric"></p>
+<p align="center"><img src="docs/images/social-preview.png" width="100%" alt="WorldGuard: Region Borders · Fabric"></p>
 
 <p align="center"><a href="README.md">English</a> · <b>Русский</b></p>
 
 <p align="center">
-<a href="https://github.com/Shamanalle/region-lens/releases/latest"><img alt="GitHub release" src="https://img.shields.io/github/v/release/Shamanalle/region-lens?logo=github&color=35b39a"></a>
-<a href="https://github.com/Shamanalle/region-lens/actions/workflows/build.yml"><img alt="Build" src="https://github.com/Shamanalle/region-lens/actions/workflows/build.yml/badge.svg"></a>
+<a href="https://github.com/Shamanalle/worldguard-region-borders/releases/latest"><img alt="GitHub release" src="https://img.shields.io/github/v/release/Shamanalle/worldguard-region-borders?logo=github&color=35b39a"></a>
+<a href="https://github.com/Shamanalle/worldguard-region-borders/actions/workflows/build.yml"><img alt="Build" src="https://github.com/Shamanalle/worldguard-region-borders/actions/workflows/build.yml/badge.svg"></a>
 <img alt="Minecraft 26.2–26.4.1" src="https://img.shields.io/badge/Minecraft-26.2%20%E2%80%93%2026.4.1-638dec">
 <img alt="Fabric" src="https://img.shields.io/badge/Fabric-client-8573d8">
 <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-dca84d" alt="MIT"></a>
 </p>
 
-# Region Lens · Границы приватов WorldGuard
+# WorldGuard: Region Borders
 
 Видно, где заканчивается ваш участок и начинается соседний. Контур проходит по внешним граням крайних блоков, а линия у ног помогает поставить ограду прямо по границе.
 
-**[Скачать Region Lens 1.2.0](https://github.com/Shamanalle/region-lens/releases/download/v1.2.0/region-lens-fabric-1.2.0%2Bmc26.2-26.4.1.jar)** · [Fabric API](https://modrinth.com/mod/fabric-api/versions) · [Mod Menu](https://modrinth.com/mod/modmenu/versions) · [Изменения](CHANGELOG.md)
+**[Скачать WorldGuard: Region Borders 1.2.1](https://github.com/Shamanalle/worldguard-region-borders/releases/download/v1.2.1/worldguard-region-borders-fabric-1.2.1%2Bmc26.2-26.4.1.jar)** · [Fabric API](https://modrinth.com/mod/fabric-api/versions) · [Mod Menu](https://modrinth.com/mod/modmenu/versions) · [Изменения](CHANGELOG.md)
 
 | Три привата в пределах прорисовки | Назначение клавиш и вид рамок |
 | --- | --- |
@@ -22,7 +22,7 @@
 
 ## Установка
 
-1. Установите [Fabric Loader](https://fabricmc.net/use/installer/) и Fabric API для вашей версии Minecraft Java. Замените старый JAR Region Lens в папке `mods` профиля. Mod Menu можно установить по желанию.
+1. Установите [Fabric Loader](https://fabricmc.net/use/installer/) и Fabric API для вашей версии Minecraft Java. Положите JAR в папку `mods` профиля. Уберите предыдущую версию, в том числе файлы `region-lens-*.jar`. Клавиши и настройки отображения сохранятся. Mod Menu можно установить по желанию.
 2. На сервере с WorldGuard встаньте внутри привата и нажмите **U**. Если участки пересекаются, введите `/rg info имя`.
 3. Нажмите **K**, чтобы загрузить доступные приваты. Повторное нажатие остановит запросы и вернёт ручной режим. **J** скрывает и возвращает рамки.
 
@@ -30,7 +30,7 @@
 
 ## Настройки и управление
 
-Откройте **Моды → Region Lens → Настройки** через Mod Menu или введите `/wgb settings` в игре. Для самого меню можно назначить отдельную клавишу. Нажмите на текущее назначение и выберите новое. Чтобы убрать привязку, нажмите **×** или выберите клавишу и нажмите **Esc**. Наведите мышь на оранжевое назначение, чтобы увидеть конфликт. «Сброс» меняет только одну строку.
+Откройте **Моды → WorldGuard: Region Borders → Настройки** через Mod Menu или введите `/wgb settings` в игре. Для самого меню можно назначить отдельную клавишу. Нажмите на текущее назначение и выберите новое. Чтобы убрать привязку, нажмите **×** или выберите клавишу и нажмите **Esc**. Наведите мышь на оранжевое назначение, чтобы увидеть конфликт. «Сброс» меняет только одну строку.
 
 Видимость сетки и названий сохраняется в `config/regionlens.properties`. Клавиши хранятся в стандартных настройках Minecraft. Координаты приватов удаляются из памяти при смене мира или отключении.
 
@@ -55,7 +55,7 @@
 
 - Сервер может показывать только ваши регионы. Без доступа к координатам моду нечего рисовать. Отказ сервера, тайм-аут или нестандартный формат чата могут прервать загрузку.
 - У прямоугольных регионов границы точные. **Оранжевая** рамка охватывает многоугольник целиком и может включать блоки вне него. Глобальные регионы не имеют границ. Право на строительство определяет сервер.
-- Поддерживаются русские и английские ответы. Если у вас другой формат, [пришлите пример без личных данных](https://github.com/Shamanalle/region-lens/issues/new) или задайте рамку вручную.
+- Поддерживаются русские и английские ответы. Если у вас другой формат, [пришлите пример без личных данных](https://github.com/Shamanalle/worldguard-region-borders/issues/new) или задайте рамку вручную.
 
 ![Один приват с сеткой и подписью](docs/images/single.png)
 
@@ -63,9 +63,9 @@
 
 | Minecraft Java | Загрузчик | Скачать |
 | --- | --- | --- |
-| 26.2, 26.3, 26.4, 26.4.1 | Fabric + Fabric API, Java 25 | [`region-lens-fabric-1.2.0+mc26.2-26.4.1.jar`](https://github.com/Shamanalle/region-lens/releases/download/v1.2.0/region-lens-fabric-1.2.0%2Bmc26.2-26.4.1.jar) |
+| 26.2, 26.3, 26.4, 26.4.1 | Fabric + Fabric API, Java 25 | [`worldguard-region-borders-fabric-1.2.1+mc26.2-26.4.1.jar`](https://github.com/Shamanalle/worldguard-region-borders/releases/download/v1.2.1/worldguard-region-borders-fabric-1.2.1%2Bmc26.2-26.4.1.jar) |
 
-Мод ставится только на клиент. Дополнительный плагин Region Lens не нужен. Для меню модов выберите версию Mod Menu под вашу игру. WorldGuard работает на сервере.
+Мод устанавливается только на клиент. На сервере достаточно WorldGuard. Версию Mod Menu подберите под свою версию игры.
 
 ## Сборка и тестирование
 

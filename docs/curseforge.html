@@ -1,26 +1,26 @@
-<p><img src="https://raw.githubusercontent.com/Shamanalle/region-lens/v1.2.0/docs/images/social-preview.png" alt="Region Lens: WorldGuard Region Borders for Fabric" /></p>
-<p><strong>Where can you place the last fence post?</strong> Stand in a WorldGuard region and press <strong>U</strong>. Region Lens draws the boundary along the outside edge of the last claimed block, with a guide at your feet. Walk the edge of a plot, line up a wall or check where your neighbour's land begins.</p>
+<p><img src="https://raw.githubusercontent.com/Shamanalle/worldguard-region-borders/v1.2.1/docs/images/social-preview.png" alt="WorldGuard: Region Borders for Fabric" /></p>
+<p><strong>Where can you place the last fence post?</strong> Stand in a WorldGuard region and press <strong>U</strong>. The mod draws the boundary along the outside edge of the last claimed block, with a guide at your feet. Walk the edge of a plot, line up a wall or check where your neighbour's land begins.</p>
 <h2>Compare nearby plots</h2>
-<p><img src="https://raw.githubusercontent.com/Shamanalle/region-lens/v1.2.0/docs/images/gallery/regions.png" alt="Overlapping view of three labelled WorldGuard claims around an orchard, a pond and a garden" /></p>
+<p><img src="https://raw.githubusercontent.com/Shamanalle/worldguard-region-borders/v1.2.1/docs/images/gallery/regions.png" alt="Overlapping view of three labelled WorldGuard claims around an orchard, a pond and a garden" /></p>
 <ul>
 <li><strong>K</strong> loads accessible regions and shows the ones intersecting loaded chunks. Press it again to return to your manual selection.</li>
 <li><strong>J</strong> hides or restores the borders. Hiding stops any pending requests.</li>
 <li><strong>/wgb refresh</strong> gets a fresh list after claims change. Walking around filters already loaded regions locally.</li>
 </ul>
 <h2>Check one boundary</h2>
-<p><img src="https://raw.githubusercontent.com/Shamanalle/region-lens/v1.2.0/docs/images/gallery/inspect.png" alt="A single claim with the outline and optional four-block grid" /></p>
+<p><img src="https://raw.githubusercontent.com/Shamanalle/worldguard-region-borders/v1.2.1/docs/images/gallery/inspect.png" alt="A single claim with the outline and optional four-block grid" /></p>
 <p>Use <strong>/rg info &lt;name&gt;</strong> when claims overlap. Rectangular regions have exact borders. An orange frame marks the approximate bounding box of a polygon. Global regions have no outline.</p>
 <p>For a building plan in singleplayer, try <code>/wgb box -10 64 20 5 80 35</code> to draw a box between two blocks. Use <code>/wgb clear</code> to clear your local outlines.</p>
 <h2>Choose your controls</h2>
-<p><img src="https://raw.githubusercontent.com/Shamanalle/region-lens/v1.2.0/docs/images/gallery/settings.png" alt="Region Lens shortcut editor, reset buttons and display switches" /></p>
-<p>Open <strong>/wgb settings</strong> or configure Region Lens from <a href="https://www.curseforge.com/minecraft/mc-mods/modmenu">Mod Menu</a>. Change a binding, remove it with <strong>×</strong> or <strong>Esc</strong>, or reset just that action. Amber keys indicate a conflict. Toggle the grid and name tags separately. English and Russian are included.</p>
+<p><img src="https://raw.githubusercontent.com/Shamanalle/worldguard-region-borders/v1.2.1/docs/images/gallery/settings.png" alt="WorldGuard: Region Borders shortcut editor, reset buttons and display switches" /></p>
+<p>Open <strong>/wgb settings</strong> or open the settings from <a href="https://www.curseforge.com/minecraft/mc-mods/modmenu">Mod Menu</a>. Change a binding, remove it with <strong>×</strong> or <strong>Esc</strong>, or reset just that action. Amber keys indicate a conflict. Toggle the grid and name tags separately. English and Russian are included.</p>
 <h2>Install on your client</h2>
 <ol>
 <li>Use Minecraft Java 26.2, 26.3, 26.4 or 26.4.1 with Fabric Loader and Java 25.</li>
-<li>Place Region Lens and <a href="https://www.curseforge.com/minecraft/mc-mods/fabric-api">Fabric API</a> in your profile's <code>mods</code> folder. Remove older copies of Region Lens first. Mod Menu is optional.</li>
-<li>Join a server running WorldGuard. No extra Region Lens server plugin is required.</li>
+<li>Put the mod and <a href="https://www.curseforge.com/minecraft/mc-mods/fabric-api">Fabric API</a> in your profile's <code>mods</code> folder. Remove any earlier version first. Your existing shortcuts and display settings carry over. Mod Menu is optional.</li>
+<li>Join a server running WorldGuard. This independent client mod requires no additional server plugin.</li>
 </ol>
 <h2>Server permissions</h2>
 <p>The client reads the server's <strong>/rg list</strong> and <strong>/rg info</strong> replies. It can only display coordinates the server shares. If only your own regions are listed, the nearby mode is limited to them and your manual selections. Custom response formats may be unsupported. Check server rules before using automatic requests.</p>
 <p>Nearby mode goes through the list once and requests entries with the Info action at least two seconds apart. A large list takes time. Plot data stays in memory until you leave the world. The mod does not change claims or building permissions.</p>
-<p><a href="https://github.com/Shamanalle/region-lens">Source and instructions</a> · <a href="https://github.com/Shamanalle/region-lens/issues">Report an issue</a> · <a href="https://github.com/Shamanalle/region-lens/blob/main/README.ru.md">Инструкция на русском</a></p>
+<p><a href="https://github.com/Shamanalle/worldguard-region-borders">Source and instructions</a> · <a href="https://github.com/Shamanalle/worldguard-region-borders/issues">Report an issue</a> · <a href="https://github.com/Shamanalle/worldguard-region-borders/blob/main/README.ru.md">Инструкция на русском</a></p>

@@ -25,9 +25,9 @@ jobs:
           version="$(sed -n 's/^mod_version=//p' gradle.properties)"
           for mc in 26.2 26.3 26.4 26.4.1; do
             ./gradlew "-Pmc=$mc" build compileGametestJava
-            jar="build/libs/region-lens-$version.jar"
+            jar="build/libs/worldguard-region-borders-$version.jar"
             if [[ "$mc" == 26.2 ]]; then
-              cp "$jar" "dist/region-lens-fabric-$version+mc26.2-26.4.1.jar"
+              cp "$jar" "dist/worldguard-region-borders-fabric-$version+mc26.2-26.4.1.jar"
             else
               cmp "$jar" dist/*.jar
             fi
@@ -35,6 +35,6 @@ jobs:
           (cd dist && sha256sum *.jar > SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
         with:
-          name: region-lens-fabric
+          name: worldguard-region-borders-fabric
           path: dist/
           if-no-files-found: error

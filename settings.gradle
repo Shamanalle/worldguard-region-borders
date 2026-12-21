@@ -5,4 +5,4 @@ pluginManagement {
         mavenCentral()
     }
 }
-rootProject.name = 'region-lens'
+rootProject.name = 'worldguard-region-borders'
