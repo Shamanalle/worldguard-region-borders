@@ -15,7 +15,7 @@ public final class OverlayTest implements FabricClientGameTest {
             context.waitTicks(15);
             var position = context.computeOnClient(client -> client.player.blockPosition());
             int x = position.getX(), y = position.getY(), z = position.getZ();
-            context.getInput().resizeWindow(1280, 720);
+            // Keep the initial window size. A live resize rebuilds the Vulkan swapchain on 26.4.
             // Give the test plot a visible scale reference in the otherwise empty flat world.
             var server = world.getServer();
             server.runCommand("fill -6 -61 10 6 -61 20 minecraft:moss_block");
