@@ -1,0 +1,34 @@
+// Java 8 builds (Minecraft 1.16.5 / 1.17.1): sources keep Java 17 syntax (@Desugar records, var, switch
+// expressions, pattern instanceof) and Jabel compiles them to Java 8 bytecode (--release 8) using JDK 17 javac.
+configurations {
+    jabel
+}
+
+dependencies {
+    jabel 'com.github.bsideup.jabel:jabel-javac-plugin:1.0.0'
+    jabel 'net.bytebuddy:byte-buddy-agent:1.15.10'
+    jabel 'net.bytebuddy:byte-buddy:1.15.10'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 8
+    options.encoding = 'UTF-8'
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(17) }
+    options.fork = true
+    def jvm = ['-Djdk.attach.allowAttachSelf=true']
+    ['comp', 'parser', 'util', 'code', 'tree', 'main', 'file', 'api'].each {
+        jvm << "--add-exports=jdk.compiler/com.sun.tools.javac.${it}=ALL-UNNAMED".toString()
+        jvm << "--add-opens=jdk.compiler/com.sun.tools.javac.${it}=ALL-UNNAMED".toString()
+    }
+    options.forkOptions.jvmArgs = jvm
+    options.compilerArgs += ['-Xplugin:jabel']
+    doFirst {
+        def existing = options.annotationProcessorPath
+        options.annotationProcessorPath = existing != null ? existing + configurations.jabel : configurations.jabel
+    }
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+}

@@ -21,14 +21,14 @@ figure img{display:block;width:100%;image-rendering:pixelated}
 aside{position:absolute;bottom:53px;left:65px;right:65px;border-top:1px solid #ffffff25;padding-top:23px;font-weight:570;font-size:21px;color:#a9bdd3;display:flex;justify-content:space-between}
 aside b{color:#72f5da}
 </style>
-<main><header><img src="../../icon.png" alt=""><div>WorldGuard: <strong>Region Borders</strong></div><small>Minecraft Java · Fabric 26.2 – 26.4.1</small></header>
+<main><header><img src="../../icon.png" alt=""><div>WorldGuard: <strong>Region Borders</strong></div><small>Minecraft Java · 1.3.0 · Client mod</small></header>
 <article><h1></h1><p></p><footer><kbd></kbd><span></span></footer></article><figure><img id="shot" alt=""></figure>
 <aside><span>Client mod by <b>Shamanalle</b></span><span id="num"></span></aside></main>
 <script>
 const data={
-  regions:['Compare nearby plots','See the claims your server shares. As you move, the overlay follows the chunks in view.','K','Nearby regions','01','nearby'],
-  settings:['Choose your shortcuts','Set a key or mouse button, clear it with × or reset it. Toggle the grid and names separately.','/wgb settings','or Mod Menu','02','settings'],
-  inspect:['Build to the edge','The line at your feet marks the outside edge of the last claimed block. Follow it to place your fence.','U','Inspect this plot','03','single']
+  regions:['Compare nearby plots','Nearby focus highlights the closest border. Other plots keep thin outlines so you can see between them.','K','Nearby regions','01','nearby'],
+  settings:['Choose your shortcuts','Set a key or clear it with ×. Choose the grid, labels, foot guide and nearby focus independently.','/wgb settings','or Mod Menu','02','settings'],
+  inspect:['Build to the edge','The outline follows the last claimed block. Enable Foot guide for a line at your height when placing a fence.','U','Inspect this plot','03','single']
 };
 const [h,p,k,action,n,img]=data[location.hash.slice(1)];
 for (const [q,s] of Object.entries({'h1':h,'p':p,'kbd':k,'footer span':action,'#num':n+'  /  03'}))document.querySelector(q).textContent=s;

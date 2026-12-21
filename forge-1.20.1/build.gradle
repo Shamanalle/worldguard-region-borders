@@ -1,0 +1,73 @@
+plugins {
+    id 'net.neoforged.moddev.legacyforge' version '2.0.147'
+    id 'java'
+}
+
+evaluationDependsOn(':common')
+
+group = project.maven_group
+version = "${project.mod_version}+mc1.20.1"
+
+base {
+    archivesName = 'worldguard-region-borders-forge'
+}
+
+repositories {
+    mavenCentral()
+}
+
+legacyForge {
+    enable {
+        forgeVersion = project.findProperty("loaderOverride.${project.name}") ?: project.forge120_version
+        disableRecompilation = true
+    }
+}
+
+def ownRoot = file('src/main/java')
+def roots = [
+        "${rootDir}/shared/forge-legacy/src/main/java",
+        "${rootDir}/shared/mc-1.20/src/main/java",
+        "${rootDir}/shared/mc-all/src/main/java",
+].collect { new File(it) }
+
+sourceSets {
+    main {
+        java {
+            roots.each { srcDir it }
+            exclude { FileTreeElement e ->
+                if (e.directory) return false
+                def path = e.relativePath.pathString
+                def index = roots.findIndexOf { e.file.path.startsWith(it.path + File.separator) }
+                if (index < 0) return false
+                def before = [ownRoot] + roots.take(index)
+                before.any { new File(it, path).exists() }
+            }
+        }
+    }
+}
+
+dependencies {
+    implementation project(':common')
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 17
+    options.encoding = 'UTF-8'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('META-INF/mods.toml') {
+        expand 'version': project.version
+    }
+}
+
+jar {
+    from project(':common').sourceSets.main.output
+    from "${rootDir}/LICENSE"
+}

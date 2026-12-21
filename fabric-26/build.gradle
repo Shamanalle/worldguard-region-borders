@@ -1,0 +1,132 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.20.2'
+    id 'java'
+}
+
+evaluationDependsOn(':common')
+evaluationDependsOn(':neoforge-26')
+evaluationDependsOn(':forge-26')
+
+group = project.maven_group
+version = "${project.mod_version}+mc26.x"
+
+base {
+    archivesName = 'worldguard-region-borders-fabric'
+}
+
+repositories {
+    mavenCentral()
+    maven {
+        name = 'TerraformersMC'
+        url = 'https://maven.terraformersmc.com/releases/'
+        content { includeGroup 'com.terraformersmc' }
+    }
+}
+
+def ownRoot = file('src/main/java')
+def roots = [
+        "${rootDir}/shared/fabric-modmenu/src/main/java",
+        "${rootDir}/shared/mc-26/src/main/java",
+        "${rootDir}/shared/mc-gizmo/src/main/java",
+        "${rootDir}/shared/mc-all/src/main/java",
+].collect { new File(it) }
+
+sourceSets {
+    main {
+        java {
+            roots.each { srcDir it }
+            exclude { FileTreeElement e ->
+                if (e.directory) return false
+                def path = e.relativePath.pathString
+                def index = roots.findIndexOf { e.file.path.startsWith(it.path + File.separator) }
+                if (index < 0) return false
+                def before = [ownRoot] + roots.take(index)
+                before.any { new File(it, path).exists() }
+            }
+        }
+    }
+}
+
+dependencies {
+    implementation project(':common')
+    minecraft "com.mojang:minecraft:${project.mc26_minecraft}"
+    implementation "net.fabricmc:fabric-loader:${project.mc26_fabric_loader}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.mc26_fabric_api}"
+    compileOnly("com.terraformersmc:modmenu:${project.mc26_modmenu}") { transitive = false }
+    if (!project.hasProperty('withoutMenu')) {
+        runtimeOnly("com.terraformersmc:modmenu:${project.mc26_modmenu}") { transitive = false }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 25
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching(['fabric.mod.json', 'META-INF/*.toml']) {
+        expand 'version': project.version
+    }
+}
+
+jar {
+    from project(':common').sourceSets.main.output
+    from "${rootDir}/LICENSE"
+    dependsOn ':neoforge-26:classes'
+    from(project(':neoforge-26').sourceSets.main.output) {
+        include 'io/github/shamanalle/regionlens/neoforge/**'
+    }
+    dependsOn ':forge-26:classes'
+    from(project(':forge-26').sourceSets.main.output) {
+        include 'io/github/shamanalle/regionlens/forge/**'
+    }
+}
+
+tasks.register('writeCompileClasspath') {
+    def out = layout.buildDirectory.file('compile-classpath.txt')
+    def files = sourceSets.main.compileClasspath
+    outputs.file out
+    outputs.upToDateWhen { false }
+    doLast {
+        out.get().asFile.text = files.files.join('\n') + '\n'
+    }
+}
+
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'regionlens-test'
+        enableGameTests = false
+        enableClientGameTests = true
+    }
+}
+
+sourceSets {
+    gametest {
+        resources {
+            srcDir "${rootDir}/common/src/main/resources"
+            // Keep the game-test entrypoint as well as the shared translations.
+            include 'fabric.mod.json', 'assets/**'
+        }
+    }
+}
+
+tasks.named('runClientGameTest') {
+    // Keep the isolated test world small on machines running several Gradle toolchains.
+    minHeapSize = '128m'
+    maxHeapSize = '1536m'
+    jvmArgs '-XX:ActiveProcessorCount=4'
+    systemProperty 'regionlens.testLanguage', providers.gradleProperty('testLanguage').getOrElse('en_us')
+    doLast {
+        def shots = layout.buildDirectory.dir('run/clientGameTest/screenshots').get().asFile
+        if (!fileTree(shots).matching { include '*worldguard-region-borders-classic-guide.png' }.files) {
+            throw new GradleException('OverlayTest did not reach its display-switch check')
+        }
+    }
+}

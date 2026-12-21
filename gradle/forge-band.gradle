@@ -1,0 +1,80 @@
+// Shared build script for Forge 1.20.6 - 1.21.11 modules (ForgeGradle 7, official Mojang names at runtime).
+// The module sets, before applying this file:
+//   forgeTarget       version suffix, e.g. 'mc1.21-1.21.1'
+//   forgeVersion      gradle.properties key, e.g. 'forge121_version'
+//   forgeSharedRoots  list of shared/<band> dirs in low-to-high precedence (later overrides earlier)
+//   forgeMixinConfig  (optional) mixin config filename to declare in MANIFEST.MF
+
+evaluationDependsOn(':common')
+
+group = project.maven_group
+version = "${project.mod_version}+${forgeTarget}"
+
+base {
+    archivesName = 'worldguard-region-borders-forge'
+}
+
+def forge = project.findProperty("loaderOverride.${project.name}") ?: project.property(forgeVersion)
+def minecraftVersion = forge.substring(0, forge.indexOf('-'))
+
+minecraft {
+    mappings channel: 'official', version: minecraftVersion
+}
+
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    mavenCentral()
+}
+
+def ownRoot = file('src/main/java')
+def roots = forgeSharedRoots.reverse().collect { new File("${rootDir}/${it}/src/main/java") }
+
+sourceSets {
+    main {
+        java {
+            roots.each { srcDir it }
+            exclude { FileTreeElement e ->
+                if (e.directory) return false
+                def path = e.relativePath.pathString
+                def index = roots.findIndexOf { e.file.path.startsWith(it.path + File.separator) }
+                if (index < 0) return false
+                def before = [ownRoot] + roots.take(index)
+                before.any { new File(it, path).exists() }
+            }
+        }
+    }
+}
+
+dependencies {
+    implementation minecraft.dependency("net.minecraftforge:forge:${forge}")
+    implementation project(':common')
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.encoding = 'UTF-8'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('META-INF/mods.toml') {
+        expand 'version': project.version
+    }
+}
+
+jar {
+    from project(':common').sourceSets.main.output
+    from "${rootDir}/LICENSE"
+    if (project.hasProperty('forgeMixinConfig') && forgeMixinConfig) {
+        manifest {
+            attributes 'MixinConfigs': forgeMixinConfig
+        }
+    }
+}

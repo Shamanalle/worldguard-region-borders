@@ -21,10 +21,14 @@ const { pathToFileURL } = require('node:url');
       await p.close();
       console.log(dest);
     }
-    await render('icon.html', 'icon.png', 512, 512);
-    await fs.copyFile(path.join(root, 'icon.png'),path.join(root, 'src/main/resources/assets/regionlens/icon.png'));
-    if (process.argv.includes('--icon')) return;
-    await render('cover.html', 'docs/images/social-preview.png', 1280, 640);
+    if (!process.argv.includes('--gallery')) {
+      if (!process.argv.includes('--cover')) {
+        await render('icon.html', 'icon.png', 512, 512);
+        await fs.copyFile(path.join(root, 'icon.png'),path.join(root, 'common/src/main/resources/assets/regionlens/icon.png'));
+        if (process.argv.includes('--icon')) return;
+      }
+      await render('cover.html', 'docs/images/social-preview.png', 1280, 640);
+    }
     for (const id of ['regions','settings','inspect']) {
       await render('gallery.html', 'docs/images/gallery/'+id+'.png', 1600, 900, id);
     }

@@ -1,0 +1,10 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version '1.20.2'
+    id 'java'
+}
+
+ext.fabricTarget = 'mc1.20.2-1.20.4'
+ext.fabricPrefix = 'mc1204'
+ext.fabricJava = 17
+ext.fabricSharedRoots = ['shared/mc-all', 'shared/mc-1.20', 'shared/fabric-modmenu', 'shared/fabric-1.19.4']
+apply from: "${rootDir}/gradle/fabric-band.gradle"

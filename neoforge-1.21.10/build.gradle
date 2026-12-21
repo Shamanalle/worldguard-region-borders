@@ -1,0 +1,10 @@
+plugins {
+    id 'net.neoforged.moddev' version '2.0.147'
+    id 'java'
+}
+
+ext.nfTarget = 'mc1.21.9-1.21.10'
+ext.nfVersion = 'nf12110_neoforge'
+ext.nfJava = 21
+ext.nfSharedRoots = ['shared/mc-all', 'shared/mc-1.21', 'shared/mc-1.21.9', 'shared/neoforge']
+apply from: "${rootDir}/gradle/neoforge-band.gradle"

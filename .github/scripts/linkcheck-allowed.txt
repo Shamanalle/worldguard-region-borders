@@ -1,0 +1,9 @@
+# Reviewed differences between the MC 26.3 reference build and other 26.x releases.
+# Each line matches the key LinkCheck prints after "DIFF".
+#
+# Minecraft 26.4 removed the (int mx, int my, float tick) parameters from
+# AbstractWidget.extractWidgetRenderState. SettingsScreen$Control intentionally
+# defines both overloads delegating to paint(GuiGraphicsExtractor) so the single
+# universal 26.x jar runs on 26.1 - 26.3 and 26.4+.
+override io/github/shamanalle/regionlens/SettingsScreen$Control.extractWidgetRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V
+override io/github/shamanalle/regionlens/SettingsScreen$Control.extractWidgetRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V

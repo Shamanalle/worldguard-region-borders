@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "regionlens",
+  "version": "${version}",
+  "name": "WorldGuard: Region Borders",
+  "description": "See WorldGuard claim borders and names. Press K for nearby regions, U to inspect a plot and J to hide the overlay.",
+  "authors": ["Shamanalle"],
+  "contact": {
+    "homepage": "https://github.com/Shamanalle/worldguard-region-borders",
+    "sources": "https://github.com/Shamanalle/worldguard-region-borders",
+    "issues": "https://github.com/Shamanalle/worldguard-region-borders/issues"
+  },
+  "license": "MIT",
+  "icon": "assets/regionlens/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["io.github.shamanalle.regionlens.RegionBorders"],
+    "modmenu": ["io.github.shamanalle.regionlens.RegionBordersModMenu"]
+  },
+  "suggests": { "modmenu": "*" },
+  "depends": {
+    "fabricloader": ">=0.14.21",
+    "minecraft": "1.19.4",
+    "java": ">=17",
+    "fabric-api": "*"
+  }
+}

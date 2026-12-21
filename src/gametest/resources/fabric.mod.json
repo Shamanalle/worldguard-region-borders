@@ -1,8 +1,0 @@
-{
-  "schemaVersion": 1,
-  "id": "regionlens-test",
-  "version": "1.0.0",
-  "name": "WorldGuard: Region Borders client tests",
-  "environment": "client",
-  "entrypoints": { "fabric-client-gametest": ["io.github.shamanalle.regionlens.OverlayTest"] }
-}

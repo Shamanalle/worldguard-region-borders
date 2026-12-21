@@ -1,20 +1,22 @@
-<p align="center"><img src="docs/images/social-preview.png" width="100%" alt="WorldGuard: Region Borders · Fabric"></p>
+<p align="center"><img src="docs/images/social-preview.png" width="100%" alt="WorldGuard: Region Borders · Fabric · NeoForge · Forge"></p>
 
 <p align="center"><b>English</b> · <a href="README.ru.md">Русский</a></p>
 
 <p align="center">
 <a href="https://github.com/Shamanalle/worldguard-region-borders/releases/latest"><img alt="GitHub release" src="https://img.shields.io/github/v/release/Shamanalle/worldguard-region-borders?logo=github&color=35b39a"></a>
-<a href="https://github.com/Shamanalle/worldguard-region-borders/actions/workflows/build.yml"><img alt="Build" src="https://github.com/Shamanalle/worldguard-region-borders/actions/workflows/build.yml/badge.svg"></a>
-<img alt="Minecraft 26.2–26.4.1" src="https://img.shields.io/badge/Minecraft-26.2%20%E2%80%93%2026.4.1-638dec">
-<img alt="Fabric" src="https://img.shields.io/badge/Fabric-client-8573d8">
+<a href="https://github.com/Shamanalle/worldguard-region-borders/actions/workflows/build.yml"><img alt="Build" src="https://img.shields.io/github/actions/workflow/status/Shamanalle/worldguard-region-borders/build.yml?branch=main"></a>
+<img alt="Minecraft 1.16.5–26.4.1" src="https://img.shields.io/badge/Minecraft-1.16.5%20%E2%80%93%2026.4.1-638dec">
+<img alt="Fabric · NeoForge · Forge" src="https://img.shields.io/badge/Loaders-Fabric%20%C2%B7%20NeoForge%20%C2%B7%20Forge-8573d8">
 <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-dca84d" alt="MIT"></a>
 </p>
 
 # WorldGuard: Region Borders
 
-Follow the line at your feet to build a fence on the last block of your claim. Compare neighbouring plots, inspect one region by name or mark two corners yourself.
+Press **U** to see where your WorldGuard claim ends. Press **K** to compare plots the server shares. The nearest boundary stays bright while neighbouring plots keep thin outlines.
 
-**[Download WorldGuard: Region Borders 1.2.1](https://github.com/Shamanalle/worldguard-region-borders/releases/download/v1.2.1/worldguard-region-borders-fabric-1.2.1%2Bmc26.2-26.4.1.jar)** · [Fabric API](https://modrinth.com/mod/fabric-api/versions) · [Mod Menu](https://modrinth.com/mod/modmenu/versions) · [Changelog](CHANGELOG.md)
+**New in 1.3.0** · Turn nearby focus or the optional line at your feet on and off in `/wgb settings`. [Download one universal JAR for 26.x](https://github.com/Shamanalle/worldguard-region-borders/releases/download/v1.3.0/worldguard-region-borders-fabric-1.3.0%2Bmc26.x.jar) or use the version table below.
+
+**[Latest Releases (Fabric, Quilt, NeoForge, Forge)](https://github.com/Shamanalle/worldguard-region-borders/releases/latest)** · [Fabric API](https://modrinth.com/mod/fabric-api/versions) · [Mod Menu](https://modrinth.com/mod/modmenu/versions) · [Changelog](CHANGELOG.md)
 
 | Three plots in view | Shortcuts and display settings |
 | --- | --- |
@@ -22,7 +24,7 @@ Follow the line at your feet to build a fence on the last block of your claim. C
 
 ## Quick start
 
-1. Install [Fabric Loader](https://fabricmc.net/use/installer/) and Fabric API for your version of **Minecraft Java**. Place the JAR in your profile’s `mods` folder. Remove the previous version first, including any `region-lens-*.jar`. Your controls and display settings carry over. Mod Menu is optional.
+1. Install **Fabric / Quilt** (with Fabric API; Mod Menu is optional), **NeoForge**, or **Forge** for your version of **Minecraft Java**. Place the matching JAR in your profile’s `mods` folder. Remove any previous version first, including `region-lens-*.jar`. Your controls and display settings carry over.
 2. On a WorldGuard server, stand inside a region and press **U**. For overlapping regions, use `/rg info <name>`.
 3. Press **K** to load nearby claims. Press it again to stop the lookup and return to your manually selected plots. **J** hides or restores the overlay.
 
@@ -30,16 +32,18 @@ Follow the line at your feet to build a fence on the last block of your claim. C
 
 ## Settings and shortcuts
 
-Open **Mods → WorldGuard: Region Borders → Configure** in Mod Menu, or type `/wgb settings` in a world. The settings shortcut starts unbound. Select a key and press its replacement. Use **×** or **Esc** while listening to clear a binding. Hover over an amber binding to see the conflicting action. Reset restores one row without touching other mods.
+Open **Mods → WorldGuard: Region Borders → Configure** (via Mod Menu on Fabric, or the built-in **Config** button in the Mods list on Forge and NeoForge), or type `/wgb settings` in a world. The settings shortcut starts unbound. Select a key and press its replacement. Use **×** or **Esc** while listening to clear a binding. Hover over an amber binding to see the conflicting action. Reset restores one row without touching other mods.
 
-Grid and name visibility are saved in `config/regionlens.properties`. Key bindings use Minecraft’s standard control settings. Plot data stays in memory for the current world only.
+- **Foot guide** starts off. Enable it to draw a line at your feet even with the grid off.
+- **Nearby focus** starts on. Only the plot with the nearest wall gets a bright outline, grid and fill. Other regions keep thin outlines. Turn focus off to show equal outlines and grids on all nearby plots.
+- **Grid and fill** and **Region names** work independently of the guide. Display preferences are saved in `config/regionlens.properties`. Key bindings use Minecraft’s standard control settings. Plot data stays in memory for the current world only.
 
 | Default | Command | What it does |
 | --- | --- | --- |
 | U | `/wgb` | Request the current plot with `/rg info` |
 | K | `/wgb all` | Switch between the accessible list and manual selection |
 | J | `/wgb toggle` | Hide or show borders. Hiding stops pending requests |
-| Unbound | `/wgb settings` | Edit bindings, grid, fill and names |
+| Unbound | `/wgb settings` | Edit bindings, borders, foot guide and names |
 | | `/wgb refresh` | Reload the accessible list |
 | | `/wgb show <id>` | Request one region by name |
 | | `/wgb grid` | Toggle the four-block grid and tint |
@@ -61,20 +65,36 @@ Regions appear as replies arrive. Moving around filters cached plots by loaded c
 
 ## Versions and files
 
-| Minecraft Java | Loader | Download |
-| --- | --- | --- |
-| 26.2, 26.3, 26.4, 26.4.1 | Fabric + Fabric API, Java 25 | [`worldguard-region-borders-fabric-1.2.1+mc26.2-26.4.1.jar`](https://github.com/Shamanalle/worldguard-region-borders/releases/download/v1.2.1/worldguard-region-borders-fabric-1.2.1%2Bmc26.2-26.4.1.jar) |
+This independent client-only mod works with WorldGuard on the server. No additional server plugin is needed. On Minecraft **1.20.1**, NeoForge loads the Forge `mc1.20.1` JAR. On Minecraft **26.1 – 26.4.1**, the universal `mc26.x` JAR supports Fabric, Quilt, NeoForge, and Forge in one file (published under all three loader filenames).
 
-This independent client mod works with WorldGuard on the server. No additional server plugin is needed. Use the Mod Menu version matching your game.
+| Minecraft Java | Java | Fabric / Quilt | NeoForge | Forge |
+| --- | --- | --- | --- | --- |
+| 26.1 – 26.4.1 | 25 | `fabric-1.3.0+mc26.x.jar` | `neoforge-1.3.0+mc26.x.jar` | `forge-1.3.0+mc26.x.jar` |
+| 1.21.11 | 21 | `fabric-1.3.0+mc1.21.11.jar` | `neoforge-1.3.0+mc1.21.11.jar` | `forge-1.3.0+mc1.21.11.jar` |
+| 1.21.9 – 1.21.10 | 21 | `fabric-1.3.0+mc1.21.9-1.21.10.jar` | `neoforge-1.3.0+mc1.21.9-1.21.10.jar` | `forge-1.3.0+mc1.21.9-1.21.10.jar` |
+| 1.21.6 – 1.21.8 | 21 | `fabric-1.3.0+mc1.21.6-1.21.8.jar` | `neoforge-1.3.0+mc1.21.6-1.21.8.jar` | `forge-1.3.0+mc1.21.6-1.21.8.jar` |
+| 1.21.2 – 1.21.5 | 21 | `fabric-1.3.0+mc1.21.2-1.21.5.jar` | `neoforge-1.3.0+mc1.21.2-1.21.5.jar` | `forge-1.3.0+mc1.21.3-1.21.5.jar` (1.21.3–1.21.5) |
+| 1.21 – 1.21.1 | 21 | `fabric-1.3.0+mc1.21-1.21.1.jar` | `neoforge-1.3.0+mc1.21-1.21.1.jar` | `forge-1.3.0+mc1.21-1.21.1.jar` |
+| 1.20.5 – 1.20.6 | 21 | `fabric-1.3.0+mc1.20.5-1.20.6.jar` | `neoforge-1.3.0+mc1.20.5-1.20.6.jar` | `forge-1.3.0+mc1.20.6.jar` (1.20.6) |
+| 1.20.2 – 1.20.4 | 17 | `fabric-1.3.0+mc1.20.2-1.20.4.jar` | `neoforge-1.3.0+mc1.20.4.jar` · `mc1.20.2-1.20.3.jar` | `forge-1.3.0+mc1.20.2-1.20.4.jar` |
+| 1.20 – 1.20.1 | 17 | `fabric-1.3.0+mc1.20.1.jar` | Uses Forge `mc1.20.1.jar` | `forge-1.3.0+mc1.20.1.jar` |
+| 1.19.4 | 17 | `fabric-1.3.0+mc1.19.4.jar` | — | `forge-1.3.0+mc1.19.4.jar` |
+| 1.19 – 1.19.2 | 17 | `fabric-1.3.0+mc1.19.2.jar` | — | `forge-1.3.0+mc1.19.2.jar` (1.19.2) |
+| 1.18.2 | 17 | `fabric-1.3.0+mc1.18.2.jar` | — | `forge-1.3.0+mc1.18.2.jar` |
+| 1.17.1 | 16 | `fabric-1.3.0+mc1.17.1.jar` | — | `forge-1.3.0+mc1.17.1.jar` |
+| 1.16.5 | 8 | `fabric-1.3.0+mc1.16.5.jar` | — | `forge-1.3.0+mc1.16.5.jar` |
+
+All release files are prefixed with `worldguard-region-borders-`.
 
 ## Building and tests
 
-Use JDK 25. On Windows, use `.\gradlew.bat` instead of `./gradlew`.
+Use JDK 25 for the main build (JDK 17 is also required for Java 8 Jabel bytecode builds and `legacy/forge-1.16.5`, and JDK 17/21 for the remaining `legacy/` Gradle 8 projects). On Windows, use `.\gradlew.bat` instead of `./gradlew`.
 
 ```sh
+./gradlew :common:test
 ./gradlew build
-./gradlew -Pmc=26.4.1 runClientGameTest
-./gradlew -Pmc=26.4 -PwithoutMenu runClientGameTest
+./gradlew :fabric-26:runClientGameTest
+./gradlew :fabric-26:runClientGameTest -PwithoutMenu
 ```
 
-The client test creates an isolated world, simulates WorldGuard messages, checks requests and key rebinding, and captures screenshots. No public server is contacted. See [Contributing](CONTRIBUTING.md) and [MIT license](LICENSE).
+`./gradlew build` runs unit tests and collects all 37 release JARs into `build/libs/`. The Fabric 26.x client test creates an isolated world, simulates WorldGuard messages, checks requests and key rebinding, and captures screenshots. No public server is contacted. See [Contributing](CONTRIBUTING.md) and [MIT license](LICENSE).

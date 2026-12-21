@@ -1,5 +1,10 @@
 # WorldGuard: Region Borders
 
+## 1.3.0
+
+- **EN** Added an independent **Foot guide** switch, off by default for both new and existing installations. **Nearby focus** highlights the plot with the closest wall and keeps neighbours free of overlapping grids. Both options are saved locally.
+- **RU** В меню появилась **Линия у ног**. При установке и обновлении она выключена. Режим **Фокус рядом** выделяет участок с ближайшей границей и убирает сетки соседних приватов. Оба переключателя запоминают ваш выбор.
+
 ## 1.2.1
 
 - **EN** New title in Fabric, Mod Menu, the shortcut editor and Controls. A new shield icon, cover and gallery show the same border colours as the settings panel. Replace the previous JAR. Your shortcuts and display settings carry over.

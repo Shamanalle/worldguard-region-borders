@@ -1,0 +1,32 @@
+modLoader = "javafml"
+loaderVersion = "[2,)"
+license = "MIT"
+issueTrackerURL = "https://github.com/Shamanalle/worldguard-region-borders/issues"
+
+[[mods]]
+modId = "regionlens"
+version = "${version}"
+displayName = "WorldGuard: Region Borders"
+displayURL = "https://github.com/Shamanalle/worldguard-region-borders"
+logoFile = "assets/regionlens/icon.png"
+authors = "Shamanalle"
+displayTest = "IGNORE_ALL_VERSION"
+description = '''
+See WorldGuard claim borders and names. Press K for nearby regions, U to inspect a plot and J to hide the overlay.
+
+Показывает границы и названия приватов WorldGuard. Нажмите K для приватов рядом, U для текущего участка и J чтобы скрыть рамки.
+'''
+
+[[dependencies.regionlens]]
+modId = "neoforge"
+type = "required"
+versionRange = "[20.4.80-beta,)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.regionlens]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.20.4,1.20.5)"
+ordering = "NONE"
+side = "CLIENT"

@@ -1,40 +1,112 @@
-name: Build and verify
+name: Build & Verify
+
 on:
   push:
-    branches: [main]
+    branches: [ "main" ]
   pull_request:
+    branches: [ "main" ]
   workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
-  verify:
+  build:
+    name: Test & build all targets
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Java 25 compiles every module; older targets use --release 8 / 16 / 17 / 21
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
         with:
-          distribution: temurin
+          distribution: 'temurin'
           java-version: '25'
-      - uses: gradle/actions/setup-gradle@v4
-      - name: Test every target and compare the universal mod
-        shell: bash
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make Gradle wrappers executable
+        run: chmod +x gradlew legacy/*/gradlew
+
+      - name: Unit tests (parser, survey, geometry, settings)
+        run: ./gradlew :common:test --no-daemon
+
+      - name: Build every Minecraft target and compile client gametest
         run: |
-          set -euo pipefail
-          mkdir -p dist
-          version="$(sed -n 's/^mod_version=//p' gradle.properties)"
-          for mc in 26.2 26.3 26.4 26.4.1; do
-            ./gradlew "-Pmc=$mc" build compileGametestJava
-            jar="build/libs/worldguard-region-borders-$version.jar"
-            if [[ "$mc" == 26.2 ]]; then
-              cp "$jar" "dist/worldguard-region-borders-fabric-$version+mc26.2-26.4.1.jar"
-            else
-              cmp "$jar" dist/*.jar
-            fi
-          done
-          (cd dist && sha256sum *.jar > SHA256SUMS.txt)
-      - uses: actions/upload-artifact@v4
+          ./gradlew build :fabric-26:compileGametestJava --no-daemon
+          (cd build/libs && sha256sum *.jar > SHA256SUMS.txt)
+
+      - name: Upload jars
+        uses: actions/upload-artifact@v4
         with:
-          name: worldguard-region-borders-fabric
-          path: dist/
+          name: worldguard-region-borders
+          path: build/libs/
           if-no-files-found: error
+
+      - name: Upload test report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: common/build/reports/tests/
+
+  # Each Forge / NeoForge jar serves a band of Minecraft versions: it is built against the newest loader
+  # of the band, and here also compiled against the oldest (plus newest 26.x), so missing APIs fail CI.
+  loaders:
+    name: Loader check ${{ matrix.module }} (${{ matrix.key }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { module: neoforge-1.21, key: nf121_neoforge_oldest }
+          - { module: neoforge-1.21.5, key: nf1215_neoforge_oldest }
+          - { module: neoforge-1.21.8, key: nf1218_neoforge_oldest }
+          - { module: neoforge-1.21.10, key: nf12110_neoforge_oldest }
+          - { module: neoforge-1.21.11, key: nf12111_neoforge_oldest }
+          - { module: neoforge-26, key: nf26_neoforge_newest }
+          - { module: forge-1.17, key: forge117_version_oldest }
+          - { module: forge-1.18, key: forge118_version_oldest }
+          - { module: forge-1.19, key: forge119_version_oldest }
+          - { module: forge-1.19.4, key: forge1194_version_oldest }
+          - { module: forge-1.20.1, key: forge120_version_oldest }
+          - { module: forge-1.20.6, key: forge1206_version_oldest }
+          - { module: forge-1.21, key: forge121_version_oldest }
+          - { module: forge-1.21.5, key: forge1215_version_oldest }
+          - { module: forge-1.21.8, key: forge1218_version_oldest }
+          - { module: forge-1.21.10, key: forge12110_version_oldest }
+          - { module: forge-26, key: forge26_version_oldest }
+          - { module: forge-26, key: forge26_version_newest }
+          # Standalone Gradle 8 builds
+          - { module: legacy/forge-1.16.5, key: forge1165_version_oldest }
+          - { module: legacy/forge-1.20.4, key: forge1204_version_oldest }
+          - { module: legacy/neoforge-1.20.2, key: nf1202_neoforge_oldest }
+          - { module: legacy/neoforge-1.20.4, key: nf1204_neoforge_oldest }
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '25'
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+      - name: Compile against target loader
+        run: |
+          chmod +x gradlew legacy/*/gradlew
+          target=$(grep "^${{ matrix.key }}=" gradle.properties | cut -d= -f2)
+          echo "${{ matrix.module }} against ${target}"
+          case "${{ matrix.module }}" in
+            legacy/*)
+              cd "${{ matrix.module }}"
+              wrapper=gradlew; [ -f gradlew ] || wrapper=../neoforge-1.20.4/gradlew
+              home="${JAVA_HOME_21_X64}"; case "${{ matrix.module }}" in *1.16.5) home="${JAVA_HOME_17_X64}";; esac
+              JAVA_HOME="${home}" sh "${wrapper}" compileJava -PloaderOverride=${target} --no-daemon ;;
+            *)
+              ./gradlew :${{ matrix.module }}:compileJava -PloaderOverride.${{ matrix.module }}=${target} --configure-on-demand --no-daemon ;;
+          esac

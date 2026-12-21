@@ -1,0 +1,80 @@
+plugins {
+    id 'net.neoforged.moddev.legacyforge' version '2.0.147'
+    id 'java'
+}
+
+evaluationDependsOn(':common-j8')
+
+group = project.maven_group
+version = "${project.mod_version}+mc1.17.1"
+
+base {
+    archivesName = 'worldguard-region-borders-forge'
+}
+
+repositories {
+    mavenCentral()
+}
+
+legacyForge {
+    enable {
+        forgeVersion = project.findProperty("loaderOverride.${project.name}") ?: project.forge117_version
+        disableRecompilation = true
+    }
+}
+
+def ownRoot = file('src/main/java')
+def roots = [
+        "${rootDir}/shared/mc-1.17/src/main/java",
+        "${rootDir}/shared/mc-1.18/src/main/java",
+        "${rootDir}/shared/mc-1.19/src/main/java",
+        "${rootDir}/shared/mc-all/src/main/java",
+].collect { new File(it) }
+
+sourceSets {
+    main {
+        java {
+            roots.each { srcDir it }
+            exclude { FileTreeElement e ->
+                if (e.directory) return false
+                def path = e.relativePath.pathString
+                def index = roots.findIndexOf { e.file.path.startsWith(it.path + File.separator) }
+                if (index < 0) return false
+                def before = [ownRoot] + roots.take(index)
+                before.any { new File(it, path).exists() }
+            }
+        }
+    }
+}
+
+dependencies {
+    implementation project(':common-j8')
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 16
+    options.encoding = 'UTF-8'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_16
+    targetCompatibility = JavaVersion.VERSION_16
+}
+
+configurations.configureEach {
+    if (canBeResolved && !canBeConsumed) {
+        attributes.attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 16)
+    }
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('META-INF/mods.toml') {
+        expand 'version': project.version
+    }
+}
+
+jar {
+    from project(':common-j8').sourceSets.main.output
+    from "${rootDir}/LICENSE"
+}

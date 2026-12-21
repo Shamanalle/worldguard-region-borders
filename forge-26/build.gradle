@@ -1,0 +1,53 @@
+plugins {
+    id 'net.minecraftforge.gradle' version '[7.0.17,8)'
+    id 'java'
+}
+
+// Forge hooks for the universal 26.x jar (unobfuscated). fabric-26 packs io/github/shamanalle/regionlens/forge/**.
+def forge = project.findProperty("loaderOverride.${project.name}") ?: project.forge26_version
+
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    mavenCentral()
+}
+
+def ownRoot = file('src/main/java')
+def roots = [
+        "${rootDir}/shared/mc-26/src/main/java",
+        "${rootDir}/shared/mc-gizmo/src/main/java",
+        "${rootDir}/shared/mc-all/src/main/java",
+].collect { new File(it) }
+
+sourceSets {
+    main {
+        java {
+            roots.each { srcDir it }
+            exclude { FileTreeElement e ->
+                if (e.directory) return false
+                def path = e.relativePath.pathString
+                def index = roots.findIndexOf { e.file.path.startsWith(it.path + File.separator) }
+                if (index < 0) return false
+                def before = [ownRoot] + roots.take(index)
+                before.any { new File(it, path).exists() }
+            }
+        }
+        resources.srcDirs = []
+    }
+}
+
+dependencies {
+    implementation minecraft.dependency("net.minecraftforge:forge:${forge}")
+    implementation project(':common')
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+    options.encoding = 'UTF-8'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}

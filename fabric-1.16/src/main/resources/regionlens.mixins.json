@@ -1,0 +1,10 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "io.github.shamanalle.regionlens.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "client": ["GuiChatMixin", "LocalPlayerChatMixin"],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

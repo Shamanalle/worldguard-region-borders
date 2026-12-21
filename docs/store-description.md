@@ -1,6 +1,6 @@
 # WorldGuard: Region Borders
 
-See WorldGuard claim borders, names and a four-block grid in Minecraft. Inspect one plot or compare nearby regions the server lets you see. Client-side Fabric mod with customizable keys and optional Mod Menu support.
+See WorldGuard claim borders and names in Minecraft Java. Highlight the nearest boundary, compare nearby plots and customize your controls. Client-side mod for Fabric, Quilt, Forge and NeoForge.
 
 ## Project details
 
@@ -17,12 +17,12 @@ See WorldGuard claim borders, names and a four-block grid in Minecraft. Inspect 
 | Issues | https://github.com/Shamanalle/worldguard-region-borders/issues |
 | Client | Required |
 | Server | Unsupported |
-| Game versions | 26.2, 26.3, 26.4, 26.4.1 |
-| Mod loader | Fabric |
-| Java | 25 |
-| Required dependency | Fabric API |
+| Game versions | Selected releases from 1.16.5 to 26.4.1, see README for exact builds |
+| Mod loader | Fabric, Quilt, Forge, NeoForge |
+| Java | Depends on Minecraft version |
+| Required dependency | Fabric API on Fabric and Quilt |
 | Optional dependency | Mod Menu |
-| Release name | WorldGuard: Region Borders 1.2.1 · Fabric 26.2–26.4.1 |
+| Release name | WorldGuard: Region Borders 1.3.0 · Minecraft Java |
 | Release type | Release |
 
 ## Gallery

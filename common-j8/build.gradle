@@ -1,0 +1,29 @@
+plugins {
+    id 'java-library'
+}
+
+// Compiles :common sources to Java 8 bytecode via Jabel (for MC 1.16.5 and 1.17.1).
+group = project.maven_group
+version = project.mod_version
+
+base {
+    archivesName = 'worldguard-region-borders-common-j8'
+}
+
+repositories {
+    mavenCentral()
+}
+
+apply from: "${rootDir}/gradle/jabel.gradle"
+
+sourceSets {
+    main {
+        java.srcDir "${rootDir}/common/src/main/java"
+        resources.srcDir "${rootDir}/common/src/main/resources"
+    }
+}
+
+dependencies {
+    compileOnly "org.slf4j:slf4j-api:${project.slf4j_version}"
+    compileOnly 'org.apache.logging.log4j:log4j-api:2.17.1'
+}

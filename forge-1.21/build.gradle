@@ -1,0 +1,9 @@
+plugins {
+    id 'net.minecraftforge.gradle' version '[7.0.17,8)'
+    id 'java'
+}
+
+ext.forgeTarget = 'mc1.21-1.21.1'
+ext.forgeVersion = 'forge121_version'
+ext.forgeSharedRoots = ['shared/mc-all', 'shared/mc-1.20', 'shared/mc-1.21', 'shared/forge-bus6']
+apply from: "${rootDir}/gradle/forge-band.gradle"

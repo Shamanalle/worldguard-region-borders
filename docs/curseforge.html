@@ -1,23 +1,24 @@
-<p><img src="https://raw.githubusercontent.com/Shamanalle/worldguard-region-borders/v1.2.1/docs/images/social-preview.png" alt="WorldGuard: Region Borders for Fabric" /></p>
-<p><strong>Where can you place the last fence post?</strong> Stand in a WorldGuard region and press <strong>U</strong>. The mod draws the boundary along the outside edge of the last claimed block, with a guide at your feet. Walk the edge of a plot, line up a wall or check where your neighbour's land begins.</p>
+<p><img src="https://raw.githubusercontent.com/Shamanalle/worldguard-region-borders/v1.3.0/docs/images/social-preview.png" alt="WorldGuard: Region Borders for Fabric, NeoForge and Forge" /></p>
+<p><strong>Where can you place the last fence post?</strong> Stand in a WorldGuard region and press <strong>U</strong>. The mod draws the boundary along the outside edge of the last claimed block. Walk the edge of a plot, line up a wall or check where your neighbour's land begins.</p>
 <h2>Compare nearby plots</h2>
-<p><img src="https://raw.githubusercontent.com/Shamanalle/worldguard-region-borders/v1.2.1/docs/images/gallery/regions.png" alt="Overlapping view of three labelled WorldGuard claims around an orchard, a pond and a garden" /></p>
+<p><strong>New in 1.3.0</strong> · Nearby focus highlights the plot with the closest wall. Neighbours keep thin outlines and names. The line at your feet now has its own switch and starts off.</p>
+<p><img src="https://raw.githubusercontent.com/Shamanalle/worldguard-region-borders/v1.3.0/docs/images/gallery/regions.png" alt="Nearby focus around a pond, with thinner outlines on the orchard and garden" /></p>
 <ul>
 <li><strong>K</strong> loads accessible regions and shows the ones intersecting loaded chunks. Press it again to return to your manual selection.</li>
 <li><strong>J</strong> hides or restores the borders. Hiding stops any pending requests.</li>
 <li><strong>/wgb refresh</strong> gets a fresh list after claims change. Walking around filters already loaded regions locally.</li>
 </ul>
 <h2>Check one boundary</h2>
-<p><img src="https://raw.githubusercontent.com/Shamanalle/worldguard-region-borders/v1.2.1/docs/images/gallery/inspect.png" alt="A single claim with the outline and optional four-block grid" /></p>
+<p><img src="https://raw.githubusercontent.com/Shamanalle/worldguard-region-borders/v1.3.0/docs/images/gallery/inspect.png" alt="A single claim with the outline and optional four-block grid" /></p>
 <p>Use <strong>/rg info &lt;name&gt;</strong> when claims overlap. Rectangular regions have exact borders. An orange frame marks the approximate bounding box of a polygon. Global regions have no outline.</p>
 <p>For a building plan in singleplayer, try <code>/wgb box -10 64 20 5 80 35</code> to draw a box between two blocks. Use <code>/wgb clear</code> to clear your local outlines.</p>
 <h2>Choose your controls</h2>
-<p><img src="https://raw.githubusercontent.com/Shamanalle/worldguard-region-borders/v1.2.1/docs/images/gallery/settings.png" alt="WorldGuard: Region Borders shortcut editor, reset buttons and display switches" /></p>
-<p>Open <strong>/wgb settings</strong> or open the settings from <a href="https://www.curseforge.com/minecraft/mc-mods/modmenu">Mod Menu</a>. Change a binding, remove it with <strong>×</strong> or <strong>Esc</strong>, or reset just that action. Amber keys indicate a conflict. Toggle the grid and name tags separately. English and Russian are included.</p>
+<p><img src="https://raw.githubusercontent.com/Shamanalle/worldguard-region-borders/v1.3.0/docs/images/gallery/settings.png" alt="WorldGuard: Region Borders shortcut editor, reset buttons and display switches" /></p>
+<p>Open <strong>/wgb settings</strong>, open settings from <a href="https://www.curseforge.com/minecraft/mc-mods/modmenu">Mod Menu</a> on Fabric, or click <strong>Config</strong> in the Mods list on Forge and NeoForge. Change a binding, remove it with <strong>×</strong> or <strong>Esc</strong>, or reset just that action. Amber keys indicate a conflict. Toggle the grid, labels, foot guide and nearby focus independently. English and Russian are included.</p>
 <h2>Install on your client</h2>
 <ol>
-<li>Use Minecraft Java 26.2, 26.3, 26.4 or 26.4.1 with Fabric Loader and Java 25.</li>
-<li>Put the mod and <a href="https://www.curseforge.com/minecraft/mc-mods/fabric-api">Fabric API</a> in your profile's <code>mods</code> folder. Remove any earlier version first. Your existing shortcuts and display settings carry over. Mod Menu is optional.</li>
+<li>Choose the file matching your Minecraft version and loader. The 26.x build works on Fabric, Quilt, Forge and NeoForge. Install just one copy.</li>
+<li>Put the matching JAR in your profile's <code>mods</code> folder. On Fabric, also install <a href="https://www.curseforge.com/minecraft/mc-mods/fabric-api">Fabric API</a> (Mod Menu is optional). On Forge and NeoForge, no extra library mod is required. Remove any earlier version first. Your existing shortcuts and display settings carry over.</li>
 <li>Join a server running WorldGuard. This independent client mod requires no additional server plugin.</li>
 </ol>
 <h2>Server permissions</h2>

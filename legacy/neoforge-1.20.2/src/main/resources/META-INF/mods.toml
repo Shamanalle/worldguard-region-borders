@@ -1,0 +1,36 @@
+modLoader = "javafml"
+# NeoForge 20.2 ships javafml 1.0, 20.3 later ones
+loaderVersion = "[1,)"
+license = "MIT"
+issueTrackerURL = "https://github.com/Shamanalle/worldguard-region-borders/issues"
+
+[[mods]]
+modId = "regionlens"
+version = "${version}"
+displayName = "WorldGuard: Region Borders"
+displayURL = "https://github.com/Shamanalle/worldguard-region-borders"
+logoFile = "assets/regionlens/icon.png"
+authors = "Shamanalle"
+displayTest = "IGNORE_ALL_VERSION"
+description = '''
+See WorldGuard claim borders and names. Press K for nearby regions, U to inspect a plot and J to hide the overlay.
+
+Показывает границы и названия приватов WorldGuard. Нажмите K для приватов рядом, U для текущего участка и J чтобы скрыть рамки.
+'''
+
+# NeoForge 20.2 reads "mandatory", 20.3 and later "type": both are given, each loader ignores the other key
+[[dependencies.regionlens]]
+modId = "neoforge"
+mandatory = true
+type = "required"
+versionRange = "[20.2,20.4)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.regionlens]]
+modId = "minecraft"
+mandatory = true
+type = "required"
+versionRange = "[1.20.2,1.20.4)"
+ordering = "NONE"
+side = "CLIENT"

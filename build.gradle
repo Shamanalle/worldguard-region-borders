@@ -1,58 +1,167 @@
+import org.gradle.internal.os.OperatingSystem
+
 plugins {
-    id 'net.fabricmc.fabric-loom' version '1.20.2'
+    id 'base'
 }
 
-group = 'io.github.shamanalle'
-version = project.mod_version
+def fabricTargets = [
+        [project: ':fabric-1.16', target: 'mc1.16.5', aliases: []],
+        [project: ':fabric-1.17', target: 'mc1.17.1', aliases: []],
+        [project: ':fabric-1.18', target: 'mc1.18.2', aliases: []],
+        [project: ':fabric-1.19', target: 'mc1.19.2', aliases: []],
+        [project: ':fabric-1.19.4', target: 'mc1.19.4', aliases: []],
+        [project: ':fabric-1.20', target: 'mc1.20.1', aliases: []],
+        [project: ':fabric-1.20.4', target: 'mc1.20.2-1.20.4', aliases: []],
+        [project: ':fabric-1.20.6', target: 'mc1.20.5-1.20.6', aliases: []],
+        [project: ':fabric-1.21', target: 'mc1.21-1.21.1', aliases: []],
+        [project: ':fabric-1.21.5', target: 'mc1.21.2-1.21.5', aliases: []],
+        [project: ':fabric-1.21.8', target: 'mc1.21.6-1.21.8', aliases: []],
+        [project: ':fabric-1.21.10', target: 'mc1.21.9-1.21.10', aliases: []],
+        [project: ':fabric-1.21.11', target: 'mc1.21.11', aliases: []],
+        [project: ':fabric-26', target: 'mc26.x', aliases: ['neoforge', 'forge']],
+]
 
-def target = providers.gradleProperty('mc').getOrElse('26.2')
-def apis = ['26.2':'0.161.2', '26.3':'0.161.0', '26.4':'0.169.4', '26.4.1':'0.170.0']
-if (!apis.containsKey(target)) throw new GradleException("Unsupported Minecraft target: $target")
+def loaderTargets = [
+        [project: ':forge-1.17', task: 'reobfJar', file: 'worldguard-region-borders-forge-%s+mc1.17.1.jar'],
+        [project: ':forge-1.18', task: 'reobfJar', file: 'worldguard-region-borders-forge-%s+mc1.18.2.jar'],
+        [project: ':forge-1.19', task: 'reobfJar', file: 'worldguard-region-borders-forge-%s+mc1.19.2.jar'],
+        [project: ':forge-1.19.4', task: 'reobfJar', file: 'worldguard-region-borders-forge-%s+mc1.19.4.jar'],
+        [project: ':forge-1.20.1', task: 'reobfJar', file: 'worldguard-region-borders-forge-%s+mc1.20.1.jar'],
+        [project: ':forge-1.20.6', task: 'jar', file: 'worldguard-region-borders-forge-%s+mc1.20.6.jar'],
+        [project: ':forge-1.21', task: 'jar', file: 'worldguard-region-borders-forge-%s+mc1.21-1.21.1.jar'],
+        [project: ':forge-1.21.5', task: 'jar', file: 'worldguard-region-borders-forge-%s+mc1.21.3-1.21.5.jar'],
+        [project: ':forge-1.21.8', task: 'jar', file: 'worldguard-region-borders-forge-%s+mc1.21.6-1.21.8.jar'],
+        [project: ':forge-1.21.10', task: 'jar', file: 'worldguard-region-borders-forge-%s+mc1.21.9-1.21.10.jar'],
+        [project: ':forge-1.21.11', task: 'jar', file: 'worldguard-region-borders-forge-%s+mc1.21.11.jar'],
+        [project: ':neoforge-1.20.6', task: 'jar', file: 'worldguard-region-borders-neoforge-%s+mc1.20.5-1.20.6.jar'],
+        [project: ':neoforge-1.21', task: 'jar', file: 'worldguard-region-borders-neoforge-%s+mc1.21-1.21.1.jar'],
+        [project: ':neoforge-1.21.5', task: 'jar', file: 'worldguard-region-borders-neoforge-%s+mc1.21.2-1.21.5.jar'],
+        [project: ':neoforge-1.21.8', task: 'jar', file: 'worldguard-region-borders-neoforge-%s+mc1.21.6-1.21.8.jar'],
+        [project: ':neoforge-1.21.10', task: 'jar', file: 'worldguard-region-borders-neoforge-%s+mc1.21.9-1.21.10.jar'],
+        [project: ':neoforge-1.21.11', task: 'jar', file: 'worldguard-region-borders-neoforge-%s+mc1.21.11.jar'],
+]
 
-repositories {
-    maven { url = 'https://maven.terraformersmc.com/releases/' ; content { includeGroup 'com.terraformersmc' } }
-    mavenCentral()
-}
+def legacyTargets = [
+        [dir: 'legacy/forge-1.20.4', file: 'worldguard-region-borders-forge-%s+mc1.20.2-1.20.4.jar'],
+        [dir: 'legacy/neoforge-1.20.2', file: 'worldguard-region-borders-neoforge-%s+mc1.20.2-1.20.3.jar'],
+        [dir: 'legacy/neoforge-1.20.4', file: 'worldguard-region-borders-neoforge-%s+mc1.20.4.jar'],
+        [dir: 'legacy/forge-1.16.5', file: 'worldguard-region-borders-forge-%s+mc1.16.5.jar', jdk: '17'],
+]
 
-dependencies {
-    def menuVersions = ['26.2':'20.0.5', '26.3':'21.0.3', '26.4':'22.0.0-rc.3', '26.4.1':'22.0.0-rc.3']
-    def menu = "com.terraformersmc:modmenu:${menuVersions[target]}"
-    compileOnly(menu) { transitive = false }
-    if (!project.hasProperty('withoutMenu')) runtimeOnly(menu) { transitive = false }
-    minecraft "com.mojang:minecraft:${target}"
-    implementation "net.fabricmc:fabric-loader:0.20.1"
-    implementation "net.fabricmc.fabric-api:fabric-api:${apis[target]}+${target}"
-    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
-}
-
-java {
-    toolchain.languageVersion = JavaLanguageVersion.of(25)
-    withSourcesJar()
-}
-
-tasks.withType(JavaCompile).configureEach {
-    options.encoding = 'UTF-8'
-    options.release = 25
-    options.compilerArgs += ['-Xlint:deprecation,unchecked', '-Werror']
-}
-
-processResources {
-    inputs.property 'version', version
-    filesMatching('fabric.mod.json') { expand(version: project.version) }
-}
-
-test { useJUnitPlatform() }
-
-jar {
-    from('LICENSE')
-}
-
-fabricApi {
-    configureTests {
-        createSourceSet = true
-        modId = 'regionlens-test'
-        enableGameTests = false
-        enableClientGameTests = true
+def findInstalledJdk = { String major ->
+    def candidates = []
+    def userHome = System.getProperty('user.home')
+    if (userHome) {
+        def gradleJdks = new File(userHome, '.gradle/jdks')
+        if (gradleJdks.isDirectory()) {
+            gradleJdks.listFiles()?.findAll { it.isDirectory() && it.name.contains("-${major}-") }?.each { dir ->
+                def inner = dir.listFiles()?.find { it.isDirectory() && new File(it, 'bin').isDirectory() }
+                if (inner) candidates << inner
+                if (new File(dir, 'bin').isDirectory()) candidates << dir
+            }
+        }
     }
+    ['C:/Program Files/Eclipse Adoptium', 'C:/Program Files/Java', 'C:/Program Files/Microsoft', '/usr/lib/jvm'].each { root ->
+        def d = new File(root)
+        if (d.isDirectory()) {
+            d.listFiles()?.findAll { it.isDirectory() && it.name.startsWith("jdk-${major}") }?.each { candidates << it }
+        }
+    }
+    def found = candidates.find { new File(it, OperatingSystem.current().isWindows() ? 'bin/java.exe' : 'bin/java').isFile() }
+    found?.absolutePath
+}
+
+def legacyJavaHome = { String jdk = null ->
+    def names = jdk == '17' ? ['JAVA_HOME_17_X64', 'LEGACY_JAVA_HOME'] : ['LEGACY_JAVA_HOME', 'JAVA_HOME_21_X64', 'JAVA_HOME_17_X64']
+    def home = names.collect { System.getenv(it) }.find { it && new File(it).isDirectory() }
+    if (home == null) {
+        home = jdk == '17' ? findInstalledJdk('17') : (findInstalledJdk('21') ?: findInstalledJdk('17'))
+    }
+    if (home == null) {
+        throw new GradleException('The legacy/ builds need Gradle 8 on Java 17 or 21: set LEGACY_JAVA_HOME (or JAVA_HOME_17_X64 / JAVA_HOME_21_X64)')
+    }
+    home
+}
+
+legacyTargets.each { t ->
+    def taskName = 'buildLegacy_' + t.dir.replaceAll('[^A-Za-z0-9]', '_')
+    tasks.register(taskName, Exec) {
+        group = 'build'
+        description = "Builds ${t.dir} with its own Gradle 8 wrapper"
+        workingDir = file(t.dir)
+        if (OperatingSystem.current().isWindows()) {
+            def wrapper = file("${t.dir}/gradlew.bat").exists() ? 'gradlew.bat' : '..\\neoforge-1.20.4\\gradlew.bat'
+            commandLine 'cmd', '/c', wrapper, 'build', '--no-daemon', '--stacktrace'
+        } else {
+            def wrapper = file("${t.dir}/gradlew").exists() ? 'gradlew' : '../neoforge-1.20.4/gradlew'
+            commandLine 'sh', wrapper, 'build', '--no-daemon', '--stacktrace'
+        }
+        doFirst {
+            environment 'JAVA_HOME', legacyJavaHome(t.jdk)
+        }
+    }
+}
+
+tasks.register('buildLegacy') {
+    group = 'build'
+    description = 'Builds the legacy/ Gradle 8 projects'
+    dependsOn legacyTargets.collect { 'buildLegacy_' + it.dir.replaceAll('[^A-Za-z0-9]', '_') }
+}
+
+tasks.register('buildAll') {
+    group = 'build'
+    description = 'Builds and collects the release jars for every Minecraft version and loader into build/libs'
+    dependsOn ':common:test'
+    dependsOn fabricTargets.collect { "${it.project}:build" }
+    dependsOn loaderTargets.collect { "${it.project}:${it.task}" }
+    dependsOn 'buildLegacy'
+
+    doLast {
+        def outDir = layout.buildDirectory.dir('libs').get().asFile
+        outDir.mkdirs()
+        fabricTargets.each { t ->
+            def ver = "${project.mod_version}+${t.target}"
+            def jar = file("${project(t.project).layout.buildDirectory.get().asFile}/libs/worldguard-region-borders-fabric-${ver}.jar")
+            if (!jar.exists()) {
+                throw new GradleException("Expected release jar is missing: ${jar}")
+            }
+            copy {
+                from jar
+                into outDir
+            }
+            t.aliases.each { loader ->
+                copy {
+                    from jar
+                    into outDir
+                    rename { "worldguard-region-borders-${loader}-${ver}.jar" }
+                }
+            }
+        }
+        loaderTargets.each { t ->
+            def built = project(t.project).tasks.named(t.task).get().outputs.files.files.find { it.name.endsWith('.jar') }
+            if (built == null || !built.exists()) {
+                throw new GradleException("Expected release jar is missing: ${t.project} ${t.task}")
+            }
+            copy {
+                from built
+                into outDir
+                rename { String.format(t.file, project.mod_version) }
+            }
+        }
+        legacyTargets.each { t ->
+            def name = String.format(t.file, project.mod_version)
+            def built = file("${t.dir}/build/libs/${name}")
+            if (!built.exists()) {
+                throw new GradleException("Expected release jar is missing: ${built}")
+            }
+            copy {
+                from built
+                into outDir
+            }
+        }
+    }
+}
+
+tasks.named('build') {
+    dependsOn 'buildAll'
 }

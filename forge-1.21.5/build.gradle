@@ -1,0 +1,10 @@
+plugins {
+    id 'net.minecraftforge.gradle' version '[7.0.17,8)'
+    id 'java'
+}
+
+ext.forgeTarget = 'mc1.21.3-1.21.5'
+ext.forgeVersion = 'forge1215_version'
+ext.forgeSharedRoots = ['shared/mc-all', 'shared/mc-1.20', 'shared/mc-1.21', 'shared/forge-bus6', 'shared/forge-mixin-1.21.5']
+ext.forgeMixinConfig = 'regionlens.mixins.json'
+apply from: "${rootDir}/gradle/forge-band.gradle"
