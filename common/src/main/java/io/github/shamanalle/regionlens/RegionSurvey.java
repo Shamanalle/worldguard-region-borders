@@ -1,6 +1,7 @@
 package io.github.shamanalle.regionlens;
 
 import java.util.ArrayDeque;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Locale;
@@ -39,6 +40,7 @@ public final class RegionSurvey {
     private String expected;
     private long sentAt, lastRow, nextSend;
     private String result;
+    private int revision;
 
     public Map<String, Region> regions() { return known; }
     public boolean running() { return running; }
@@ -46,6 +48,17 @@ public final class RegionSurvey {
     public String result() { return result; }
     public int page() { return page; }
     public int pages() { return pages; }
+    public int revision() { return revision; }
+
+    public void restore(Collection<Region> saved) {
+        clear();
+        if (saved == null) return;
+        for (Region region : saved) {
+            if (region != null) {
+                known.put(region.name().toLowerCase(Locale.ROOT), region);
+            }
+        }
+    }
 
     public void start() {
         clear();
@@ -153,6 +166,7 @@ public final class RegionSurvey {
             var match = parser.accept(plain, now);
             if (match.isPresent() && expected.equalsIgnoreCase(match.get().name())) {
                 known.put(expected.toLowerCase(Locale.ROOT), match.get());
+                revision++;
                 expected = null;
                 return true;
             }

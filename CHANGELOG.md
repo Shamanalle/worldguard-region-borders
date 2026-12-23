@@ -1,5 +1,10 @@
 # WorldGuard: Region Borders
 
+## 1.3.1
+
+- **EN** Saved regions now persist on disk per server (or singleplayer world) and dimension under `config/regionlens/worlds/`. Manual selections, nearby survey results, active mode and visibility reload automatically when you rejoin, restart Minecraft, respawn or return from another dimension. Use `/wgb clear` to wipe saved borders for the current world.
+- **RU** Сохранённые регионы теперь записываются на диск отдельно для каждого сервера (или одиночного мира) и измерения в `config/regionlens/worlds/`. Ручные регионы, результаты обхода **K**, активный режим и видимость автоматически восстанавливаются после перезахода, перезапуска клиента, возрождения и возврата из других измерений. Команда `/wgb clear` очищает сохранённые границы для текущего мира.
+
 ## 1.3.0
 
 - **EN** Added an independent **Foot guide** switch, off by default for both new and existing installations. **Nearby focus** highlights the plot with the closest wall and keeps neighbours free of overlapping grids. Both options are saved locally.

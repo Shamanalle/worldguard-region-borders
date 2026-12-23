@@ -22,7 +22,7 @@ See WorldGuard claim borders and names in Minecraft Java. Highlight the nearest 
 | Java | Depends on Minecraft version |
 | Required dependency | Fabric API on Fabric and Quilt |
 | Optional dependency | Mod Menu |
-| Release name | WorldGuard: Region Borders 1.3.0 · Minecraft Java |
+| Release name | WorldGuard: Region Borders 1.3.1 · Minecraft Java |
 | Release type | Release |
 
 ## Gallery

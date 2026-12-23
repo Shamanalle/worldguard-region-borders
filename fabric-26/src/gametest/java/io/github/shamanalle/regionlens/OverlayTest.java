@@ -193,6 +193,18 @@ public final class OverlayTest implements FabricClientGameTest {
             context.runOnClient(client -> client.getConnection().sendCommand("wgb box -2 -60 3 2 -56 7"));
             context.waitFor(client -> client.getPerTickGizmos().stream()
                     .anyMatch(g -> g.gizmo() instanceof LineGizmo), 40);
+            // Simulate rejoining the same world: saved regions reload automatically from disk.
+            context.runOnClient(client -> {
+                RegionController.INSTANCE.reset();
+                if (!RegionController.INSTANCE.activeRegions().isEmpty()) {
+                    throw new AssertionError("Reset did not clear in-memory regions");
+                }
+            });
+            context.waitFor(client -> !RegionController.INSTANCE.activeRegions().isEmpty()
+                    && client.getPerTickGizmos().stream().anyMatch(g -> g.gizmo() instanceof LineGizmo), 40);
+            context.runOnClient(client -> client.getConnection().sendCommand("wgb clear"));
+            context.waitFor(client -> client.getPerTickGizmos().stream()
+                    .noneMatch(g -> g.gizmo() instanceof LineGizmo), 40);
         }
     }
 

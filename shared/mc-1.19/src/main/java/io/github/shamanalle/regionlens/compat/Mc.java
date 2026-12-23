@@ -33,4 +33,8 @@ public final class Mc {
     public static int keyCode(String translationKey) {
         return InputConstants.getKey(translationKey).getValue();
     }
+
+    public static String dimensionId(Minecraft client) {
+        return client.level == null ? "" : client.level.dimension().location().toString();
+    }
 }

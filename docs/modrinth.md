@@ -1,16 +1,16 @@
-![WorldGuard: Region Borders](https://raw.githubusercontent.com/Shamanalle/worldguard-region-borders/v1.3.0/docs/images/social-preview.png)
+![WorldGuard: Region Borders](https://raw.githubusercontent.com/Shamanalle/worldguard-region-borders/v1.3.1/docs/images/social-preview.png)
 
 ## Check the last block of your claim
 
-Press **U** on a WorldGuard server to outline the plot you are standing in. Use **K** to compare regions in loaded chunks. **J** hides the overlay and stops any pending lookups.
+Press **U** on a WorldGuard server to outline the plot you are standing in. Use **K** to compare regions in loaded chunks. **J** hides the overlay and stops any pending lookups. Saved regions persist per server and dimension across rejoins and restarts.
 
-![Nearby regions](https://raw.githubusercontent.com/Shamanalle/worldguard-region-borders/v1.3.0/docs/images/gallery/regions.png)
+![Nearby regions](https://raw.githubusercontent.com/Shamanalle/worldguard-region-borders/v1.3.1/docs/images/gallery/regions.png)
 
 ## Settings
 
 Open **Mods → WorldGuard: Region Borders → Configure** (via Mod Menu on Fabric, or the built-in Config button on Forge and NeoForge) or use `/wgb settings`. Change individual shortcuts, clear a key with **Esc** or **×**, toggle the grid and hide name tags. **Foot guide** starts off and follows your height when enabled. **Nearby focus** starts on and limits grid lines to the plot with the nearest wall.
 
-![Controls](https://raw.githubusercontent.com/Shamanalle/worldguard-region-borders/v1.3.0/docs/images/gallery/settings.png)
+![Controls](https://raw.githubusercontent.com/Shamanalle/worldguard-region-borders/v1.3.1/docs/images/gallery/settings.png)
 
 ## Requirements
 
