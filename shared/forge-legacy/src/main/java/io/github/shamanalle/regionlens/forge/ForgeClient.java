@@ -10,7 +10,6 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.ConfigScreenHandler;
-import net.minecraftforge.client.event.ClientChatReceivedEvent;
 import net.minecraftforge.client.event.RegisterClientCommandsEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
@@ -54,11 +53,7 @@ final class ForgeClient {
         });
         MinecraftForge.EVENT_BUS.addListener((RegisterClientCommandsEvent e) ->
                 e.getDispatcher().register(WgbCommand.build(RegionController.INSTANCE)));
-        MinecraftForge.EVENT_BUS.addListener((ClientChatReceivedEvent.System e) -> {
-            if (RegionController.INSTANCE.handleIncomingSystemMessage(e.getMessage().getString(), e.isOverlay())) {
-                e.setCanceled(true);
-            }
-        });
+        ForgeChatHook.register();
         MinecraftForge.EVENT_BUS.addListener((ScreenEvent.KeyPressed.Pre e) -> {
             int key = e.getKeyCode();
             if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) {

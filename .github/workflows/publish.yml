@@ -365,7 +365,7 @@ jobs:
           curseforge-retry-attempts: 3
           curseforge-retry-delay: 5000
           files: ${{ steps.files.outputs.file }}
-          name: WorldGuard: Region Borders ${{ steps.files.outputs.version }} · ${{ matrix.name }}
+          name: "WorldGuard: Region Borders ${{ steps.files.outputs.version }} · ${{ matrix.name }}"
           version: ${{ steps.files.outputs.version }}+${{ matrix.target }}
           version-type: ${{ needs.config.outputs.channel }}
           changelog-file: dist/notes.md
