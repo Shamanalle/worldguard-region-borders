@@ -1,0 +1,376 @@
+name: Publish to CurseForge & Modrinth
+
+# Uploads the 35 mod JARs from a GitHub Release to CurseForge (and Modrinth once configured).
+# Project IDs live in .github/publish.json; tokens are the CURSEFORGE_TOKEN and MODRINTH_TOKEN
+# repository secrets (Settings -> Secrets and variables -> Actions).
+# Runs automatically after "Publish Release", or manually for any existing GitHub Release tag.
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag, e.g. v1.3.1'
+        type: string
+        required: true
+      stores:
+        description: 'Where to upload'
+        type: choice
+        options: [both, curseforge, modrinth]
+        default: both
+
+permissions:
+  contents: read
+
+jobs:
+  config:
+    name: Check settings
+    runs-on: ubuntu-latest
+    outputs:
+      modrinth: ${{ steps.ids.outputs.modrinth }}
+      curseforge: ${{ steps.ids.outputs.curseforge }}
+      channel: ${{ steps.ids.outputs.channel }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+
+      - name: Read project IDs and tokens
+        id: ids
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          STORES: ${{ inputs.stores || 'both' }}
+        run: |
+          modrinth=$(jq -r '.modrinth // ""' .github/publish.json)
+          curseforge=$(jq -r '.curseforge // ""' .github/publish.json)
+          if [ -z "${modrinth}" ] || [ -z "${MODRINTH_TOKEN}" ]; then
+            echo "::warning::Modrinth skipped: set \"modrinth\" in .github/publish.json and the MODRINTH_TOKEN secret"
+            modrinth=""
+          fi
+          if [ -z "${curseforge}" ] || [ -z "${CURSEFORGE_TOKEN}" ]; then
+            echo "::warning::CurseForge skipped: set \"curseforge\" in .github/publish.json and the CURSEFORGE_TOKEN secret"
+            curseforge=""
+          fi
+          case "${STORES}" in
+            modrinth) curseforge="" ;;
+            curseforge) modrinth="" ;;
+          esac
+          echo "modrinth=${modrinth}" >> "$GITHUB_OUTPUT"
+          echo "curseforge=${curseforge}" >> "$GITHUB_OUTPUT"
+          echo "channel=$(jq -r '.channel // "release"' .github/publish.json)" >> "$GITHUB_OUTPUT"
+
+  publish:
+    name: ${{ matrix.name }}
+    needs: config
+    if: needs.config.outputs.modrinth != '' || needs.config.outputs.curseforge != ''
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - name: Fabric + Quilt 1.16.5
+            file: fabric-{v}+mc1.16.5.jar
+            target: mc1.16.5-fabric
+            loaders: fabric quilt
+            game-versions: 1.16.5
+            java: 8
+            dependencies: fabric-api(required) modmenu(optional)
+          - name: Forge 1.16.5
+            file: forge-{v}+mc1.16.5.jar
+            target: mc1.16.5-forge
+            loaders: forge
+            game-versions: 1.16.5
+            java: 8
+            dependencies: ""
+          - name: Fabric + Quilt 1.17.1
+            file: fabric-{v}+mc1.17.1.jar
+            target: mc1.17.1-fabric
+            loaders: fabric quilt
+            game-versions: 1.17.1
+            java: 16
+            dependencies: fabric-api(required) modmenu(optional)
+          - name: Forge 1.17.1
+            file: forge-{v}+mc1.17.1.jar
+            target: mc1.17.1-forge
+            loaders: forge
+            game-versions: 1.17.1
+            java: 16
+            dependencies: ""
+          - name: Fabric + Quilt 1.18.2
+            file: fabric-{v}+mc1.18.2.jar
+            target: mc1.18.2-fabric
+            loaders: fabric quilt
+            game-versions: 1.18.2
+            java: 17
+            dependencies: fabric-api(required) modmenu(optional)
+          - name: Forge 1.18.2
+            file: forge-{v}+mc1.18.2.jar
+            target: mc1.18.2-forge
+            loaders: forge
+            game-versions: 1.18.2
+            java: 17
+            dependencies: ""
+          - name: Fabric + Quilt 1.19–1.19.2
+            file: fabric-{v}+mc1.19.2.jar
+            target: mc1.19.2-fabric
+            loaders: fabric quilt
+            game-versions: 1.19 1.19.1 1.19.2
+            java: 17
+            dependencies: fabric-api(required) modmenu(optional)
+          - name: Forge 1.19.2
+            file: forge-{v}+mc1.19.2.jar
+            target: mc1.19.2-forge
+            loaders: forge
+            game-versions: 1.19.2
+            java: 17
+            dependencies: ""
+          - name: Fabric + Quilt 1.19.4
+            file: fabric-{v}+mc1.19.4.jar
+            target: mc1.19.4-fabric
+            loaders: fabric quilt
+            game-versions: 1.19.4
+            java: 17
+            dependencies: fabric-api(required) modmenu(optional)
+          - name: Forge 1.19.4
+            file: forge-{v}+mc1.19.4.jar
+            target: mc1.19.4-forge
+            loaders: forge
+            game-versions: 1.19.4
+            java: 17
+            dependencies: ""
+          - name: Fabric + Quilt 1.20–1.20.1
+            file: fabric-{v}+mc1.20.1.jar
+            target: mc1.20.1-fabric
+            loaders: fabric quilt
+            game-versions: 1.20 1.20.1
+            java: 17
+            dependencies: fabric-api(required) modmenu(optional)
+          # NeoForge 1.20.1 is a fork of Forge 1.20.1 and loads its JAR directly
+          - name: Forge 1.20–1.20.1
+            file: forge-{v}+mc1.20.1.jar
+            target: mc1.20.1-forge
+            loaders: forge neoforge
+            game-versions: 1.20 1.20.1
+            java: 17
+            dependencies: ""
+          - name: Fabric + Quilt 1.20.2–1.20.4
+            file: fabric-{v}+mc1.20.2-1.20.4.jar
+            target: mc1.20.2-1.20.4-fabric
+            loaders: fabric quilt
+            game-versions: 1.20.2 1.20.3 1.20.4
+            java: 17
+            dependencies: fabric-api(required) modmenu(optional)
+          - name: NeoForge 1.20.2–1.20.3
+            file: neoforge-{v}+mc1.20.2-1.20.3.jar
+            target: mc1.20.2-1.20.3-neoforge
+            loaders: neoforge
+            game-versions: 1.20.2 1.20.3
+            java: 17
+            dependencies: ""
+          - name: NeoForge 1.20.4
+            file: neoforge-{v}+mc1.20.4.jar
+            target: mc1.20.4-neoforge
+            loaders: neoforge
+            game-versions: 1.20.4
+            java: 17
+            dependencies: ""
+          - name: Forge 1.20.2–1.20.4
+            file: forge-{v}+mc1.20.2-1.20.4.jar
+            target: mc1.20.2-1.20.4-forge
+            loaders: forge
+            game-versions: 1.20.2 1.20.3 1.20.4
+            java: 17
+            dependencies: ""
+          - name: Fabric + Quilt 1.20.5–1.20.6
+            file: fabric-{v}+mc1.20.5-1.20.6.jar
+            target: mc1.20.5-1.20.6-fabric
+            loaders: fabric quilt
+            game-versions: 1.20.5 1.20.6
+            java: 21
+            dependencies: fabric-api(required) modmenu(optional)
+          - name: NeoForge 1.20.5–1.20.6
+            file: neoforge-{v}+mc1.20.5-1.20.6.jar
+            target: mc1.20.5-1.20.6-neoforge
+            loaders: neoforge
+            game-versions: 1.20.5 1.20.6
+            java: 21
+            dependencies: ""
+          - name: Forge 1.20.6
+            file: forge-{v}+mc1.20.6.jar
+            target: mc1.20.6-forge
+            loaders: forge
+            game-versions: 1.20.6
+            java: 21
+            dependencies: ""
+          - name: Fabric + Quilt 1.21–1.21.1
+            file: fabric-{v}+mc1.21-1.21.1.jar
+            target: mc1.21-1.21.1-fabric
+            loaders: fabric quilt
+            game-versions: 1.21 1.21.1
+            java: 21
+            dependencies: fabric-api(required) modmenu(optional)
+          - name: NeoForge 1.21–1.21.1
+            file: neoforge-{v}+mc1.21-1.21.1.jar
+            target: mc1.21-1.21.1-neoforge
+            loaders: neoforge
+            game-versions: 1.21 1.21.1
+            java: 21
+            dependencies: ""
+          - name: Forge 1.21–1.21.1
+            file: forge-{v}+mc1.21-1.21.1.jar
+            target: mc1.21-1.21.1-forge
+            loaders: forge
+            game-versions: 1.21 1.21.1
+            java: 21
+            dependencies: ""
+          - name: Fabric + Quilt 1.21.2–1.21.5
+            file: fabric-{v}+mc1.21.2-1.21.5.jar
+            target: mc1.21.2-1.21.5-fabric
+            loaders: fabric quilt
+            game-versions: 1.21.2 1.21.3 1.21.4 1.21.5
+            java: 21
+            dependencies: fabric-api(required) modmenu(optional)
+          - name: NeoForge 1.21.2–1.21.5
+            file: neoforge-{v}+mc1.21.2-1.21.5.jar
+            target: mc1.21.2-1.21.5-neoforge
+            loaders: neoforge
+            game-versions: 1.21.2 1.21.3 1.21.4 1.21.5
+            java: 21
+            dependencies: ""
+          - name: Forge 1.21.3–1.21.5
+            file: forge-{v}+mc1.21.3-1.21.5.jar
+            target: mc1.21.3-1.21.5-forge
+            loaders: forge
+            game-versions: 1.21.3 1.21.4 1.21.5
+            java: 21
+            dependencies: ""
+          - name: Fabric + Quilt 1.21.6–1.21.8
+            file: fabric-{v}+mc1.21.6-1.21.8.jar
+            target: mc1.21.6-1.21.8-fabric
+            loaders: fabric quilt
+            game-versions: 1.21.6 1.21.7 1.21.8
+            java: 21
+            dependencies: fabric-api(required) modmenu(optional)
+          - name: NeoForge 1.21.6–1.21.8
+            file: neoforge-{v}+mc1.21.6-1.21.8.jar
+            target: mc1.21.6-1.21.8-neoforge
+            loaders: neoforge
+            game-versions: 1.21.6 1.21.7 1.21.8
+            java: 21
+            dependencies: ""
+          - name: Forge 1.21.6–1.21.8
+            file: forge-{v}+mc1.21.6-1.21.8.jar
+            target: mc1.21.6-1.21.8-forge
+            loaders: forge
+            game-versions: 1.21.6 1.21.7 1.21.8
+            java: 21
+            dependencies: ""
+          - name: Fabric + Quilt 1.21.9–1.21.10
+            file: fabric-{v}+mc1.21.9-1.21.10.jar
+            target: mc1.21.9-1.21.10-fabric
+            loaders: fabric quilt
+            game-versions: 1.21.9 1.21.10
+            java: 21
+            dependencies: fabric-api(required) modmenu(optional)
+          - name: NeoForge 1.21.9–1.21.10
+            file: neoforge-{v}+mc1.21.9-1.21.10.jar
+            target: mc1.21.9-1.21.10-neoforge
+            loaders: neoforge
+            game-versions: 1.21.9 1.21.10
+            java: 21
+            dependencies: ""
+          - name: Forge 1.21.9–1.21.10
+            file: forge-{v}+mc1.21.9-1.21.10.jar
+            target: mc1.21.9-1.21.10-forge
+            loaders: forge
+            game-versions: 1.21.9 1.21.10
+            java: 21
+            dependencies: ""
+          - name: Fabric + Quilt 1.21.11
+            file: fabric-{v}+mc1.21.11.jar
+            target: mc1.21.11-fabric
+            loaders: fabric quilt
+            game-versions: 1.21.11
+            java: 21
+            dependencies: fabric-api(required) modmenu(optional)
+          - name: NeoForge 1.21.11
+            file: neoforge-{v}+mc1.21.11.jar
+            target: mc1.21.11-neoforge
+            loaders: neoforge
+            game-versions: 1.21.11
+            java: 21
+            dependencies: ""
+          - name: Forge 1.21.11
+            file: forge-{v}+mc1.21.11.jar
+            target: mc1.21.11-forge
+            loaders: forge
+            game-versions: 1.21.11
+            java: 21
+            dependencies: ""
+          # Universal 26.x JAR supports Fabric, Quilt, NeoForge and Forge in one file;
+          # Fabric API stays optional so Forge/NeoForge launchers do not pull it in.
+          - name: Universal 26.1–26.4.1
+            file: fabric-{v}+mc26.x.jar
+            target: mc26.x
+            loaders: fabric quilt neoforge forge
+            game-versions: 26.1 26.1.1 26.1.2 26.2 26.3 26.4 26.4.1
+            java: 25
+            dependencies: fabric-api(optional) modmenu(optional)
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download release JAR and notes
+        id: files
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+          PATTERN: ${{ matrix.file }}
+          LOADERS: ${{ matrix.loaders }}
+          GAME_VERSIONS: ${{ matrix.game-versions }}
+          DEPENDENCIES: ${{ matrix.dependencies }}
+        run: |
+          for name in LOADERS GAME_VERSIONS; do
+            output=$(echo "${name}" | tr 'A-Z_' 'a-z-')
+            { echo "${output}<<EOF"; tr ' ' '\n' <<< "${!name}"; echo "EOF"; } >> "$GITHUB_OUTPUT"
+          done
+          if [ -n "${DEPENDENCIES}" ]; then
+            { echo "dependencies<<EOF"; tr ' ' '\n' <<< "${DEPENDENCIES}"; echo "EOF"; } >> "$GITHUB_OUTPUT"
+          else
+            echo "dependencies=" >> "$GITHUB_OUTPUT"
+          fi
+          version="${TAG#v}"
+          file="worldguard-region-borders-${PATTERN//\{v\}/${version}}"
+          gh release download "${TAG}" --pattern "${file}" --dir dist
+          bash .github/scripts/release-notes.sh "${TAG}" > dist/notes.md
+          echo "file=dist/${file}" >> "$GITHUB_OUTPUT"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload to stores
+        uses: Kir-Antipov/mc-publish@v3.3
+        with:
+          modrinth-id: ${{ needs.config.outputs.modrinth }}
+          modrinth-token: ${{ needs.config.outputs.modrinth != '' && secrets.MODRINTH_TOKEN || '' }}
+          modrinth-unfeature-mode: none
+          curseforge-id: ${{ needs.config.outputs.curseforge }}
+          curseforge-token: ${{ needs.config.outputs.curseforge != '' && secrets.CURSEFORGE_TOKEN || '' }}
+          curseforge-retry-attempts: 3
+          curseforge-retry-delay: 5000
+          files: ${{ steps.files.outputs.file }}
+          name: WorldGuard: Region Borders ${{ steps.files.outputs.version }} · ${{ matrix.name }}
+          version: ${{ steps.files.outputs.version }}+${{ matrix.target }}
+          version-type: ${{ needs.config.outputs.channel }}
+          changelog-file: dist/notes.md
+          environment: client
+          loaders: ${{ steps.files.outputs.loaders }}
+          game-versions: ${{ steps.files.outputs.game-versions }}
+          java: ${{ matrix.java }}
+          dependencies: ${{ steps.files.outputs.dependencies }}
