@@ -16,9 +16,11 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.phys.Vec3;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
@@ -47,6 +49,9 @@ public final class RegionController {
     private KeyMapping settings;
     private ClientLevel lastLevel;
     private String currentScope;
+    private boolean hasRequestPos;
+    private int reqX, reqY, reqZ;
+    private String pendingAutoInfo;
 
     private RegionController() {
     }
@@ -70,7 +75,8 @@ public final class RegionController {
     }
 
     private void clearInMemory() {
-        openSettings = all = reportDue = refreshPending = false;
+        openSettings = all = reportDue = refreshPending = hasRequestPos = false;
+        pendingAutoInfo = null;
         survey.clear();
         regions.clear();
         reply.reset();
@@ -95,6 +101,8 @@ public final class RegionController {
             } else {
                 // Same server and dimension (e.g. respawn or /spawn recreating ClientLevel): keep borders.
                 reply.reset();
+                hasRequestPos = false;
+                pendingAutoInfo = null;
                 nextRequest = 0;
             }
         }
@@ -131,12 +139,29 @@ public final class RegionController {
         }
     }
 
+    private void captureRequestPos(Minecraft client) {
+        if (client != null && client.player != null) {
+            BlockPos pos = client.player.blockPosition();
+            reqX = pos.getX();
+            reqY = pos.getY();
+            reqZ = pos.getZ();
+            hasRequestPos = true;
+        } else {
+            hasRequestPos = false;
+        }
+    }
+
     public void onUserCommand(String command) {
         if (sending || command == null) return;
         if (survey.running() && command.matches("(?iu)^/?(?:worldguard:)?(?:rg|region)\\s+.*")) {
             survey.stop("paused");
             reportDue = false;
-            finishRefresh(false);
+            finishRefresh("paused");
+        }
+        if (command.matches("(?iu)^/?(?:worldguard:)?(?:rg|region)\\s+(?:i|info)\\s*$")) {
+            captureRequestPos(Minecraft.getInstance());
+        } else if (command.matches("(?iu)^/?(?:worldguard:)?(?:rg|region)\\s+(?:i|info)\\s+.*")) {
+            hasRequestPos = false;
         }
         reply.command(command, Mc.millis());
     }
@@ -163,8 +188,19 @@ public final class RegionController {
             if (currentScope == null) {
                 currentScope = WorldScope.current(Minecraft.getInstance());
             }
+            Region fresh = survey.lastUpdated();
+            if (fresh != null) {
+                String key = fresh.name().toLowerCase(Locale.ROOT);
+                if (regions.containsKey(key)) regions.put(key, fresh);
+            }
             refreshPending = false;
             persist();
+        }
+        String missing = survey.pollMissing();
+        if (missing != null) {
+            if (regions.remove(missing.toLowerCase(Locale.ROOT)) != null) {
+                persist();
+            }
         }
         return !consumed;
     }
@@ -173,7 +209,95 @@ public final class RegionController {
     public void onSystemMessage(String text) {
         Minecraft client = Minecraft.getInstance();
         if (!survey.running() && client.level != null) {
-            reply.accept(text, Mc.millis()).ifPresent(this::show);
+            reply.acceptEvent(text, Mc.millis()).ifPresent(event -> handleReplyEvent(client, event));
+        }
+    }
+
+    private void handleReplyEvent(Minecraft client, WorldGuardReply.Event event) {
+        switch (event.kind()) {
+            case REGION:
+                hasRequestPos = false;
+                show(event.region());
+                break;
+            case REMOVED:
+            case NOT_FOUND:
+                hasRequestPos = false;
+                evictRegions(client, event.ids());
+                break;
+            case NO_REGION_HERE:
+                evictStaleAtRequestPos(client);
+                break;
+            case UPDATED:
+                handleRegionUpdated(client, event.id(), event.fromOwnCommand());
+                break;
+            default:
+                break;
+        }
+    }
+
+    private void evictRegions(Minecraft client, List<String> rawIds) {
+        if (rawIds == null || rawIds.isEmpty()) return;
+        syncWorld(client);
+        List<String> evicted = new ArrayList<>();
+        for (String rawId : rawIds) {
+            if (rawId == null || rawId.isEmpty()) continue;
+            String key = rawId.toLowerCase(Locale.ROOT);
+            boolean found = regions.remove(key) != null;
+            found |= survey.regions().remove(key) != null;
+            if (key.equalsIgnoreCase(pendingAutoInfo)) pendingAutoInfo = null;
+            if (found && !containsIgnoreCase(evicted, rawId)) {
+                evicted.add(rawId);
+            }
+        }
+        if (!evicted.isEmpty()) {
+            persist();
+            notice("removed", String.join(", ", evicted));
+        }
+    }
+
+    private void evictStaleAtRequestPos(Minecraft client) {
+        if (!hasRequestPos) return;
+        hasRequestPos = false;
+        syncWorld(client);
+        List<String> stale = new ArrayList<>();
+        collectStaleAt(regions.values(), stale);
+        collectStaleAt(survey.regions().values(), stale);
+        if (stale.isEmpty()) return;
+        for (String name : stale) {
+            String key = name.toLowerCase(Locale.ROOT);
+            regions.remove(key);
+            survey.regions().remove(key);
+        }
+        persist();
+        notice("removed", String.join(", ", stale));
+    }
+
+    private void collectStaleAt(Collection<Region> source, List<String> out) {
+        for (Region r : source) {
+            if (r.approximate() || "#".equals(r.name())) continue;
+            if (r.contains(reqX, reqY, reqZ) && !containsIgnoreCase(out, r.name())) {
+                out.add(r.name());
+            }
+        }
+    }
+
+    private static boolean containsIgnoreCase(List<String> list, String value) {
+        for (String s : list) {
+            if (s.equalsIgnoreCase(value)) return true;
+        }
+        return false;
+    }
+
+    private void handleRegionUpdated(Minecraft client, String id, boolean fromOwnCommand) {
+        if (id == null || id.isEmpty() || client.getConnection() == null || client.hasSingleplayerServer()) return;
+        syncWorld(client);
+        String key = id.toLowerCase(Locale.ROOT);
+        boolean tracked = regions.containsKey(key) || survey.regions().containsKey(key);
+        if (!fromOwnCommand && !tracked) return;
+        if (Mc.millis() >= nextRequest) {
+            request(id);
+        } else {
+            pendingAutoInfo = id;
         }
     }
 
@@ -215,7 +339,15 @@ public final class RegionController {
             }
         }
         long now = Mc.millis();
-        if (reply.expire(now)) notice("missing");
+        if (reply.expire(now)) {
+            hasRequestPos = false;
+            notice("missing");
+        }
+        if (pendingAutoInfo != null && !survey.running() && now >= nextRequest) {
+            String id = pendingAutoInfo;
+            pendingAutoInfo = null;
+            request(id);
+        }
         if (all && visible) updateSurvey(client, now);
         if (!visible) return;
         BorderEmitter.onTick(client, this);
@@ -283,7 +415,7 @@ public final class RegionController {
         if (all) {
             survey.stop("paused");
             all = reportDue = false;
-            finishRefresh(false);
+            finishRefresh("paused");
             persist();
             return notice("manual");
         }
@@ -299,18 +431,57 @@ public final class RegionController {
         syncWorld(Minecraft.getInstance());
         if (survey.running()) return notice("progress", survey.page(), survey.pages(), survey.regions().size());
         reply.reset();
+        hasRequestPos = false;
+        pendingAutoInfo = null;
         all = visible = reportDue = refreshPending = true;
         survey.start();
-        survey.regions().putAll(regions);
         nextProgress = Mc.millis() + 3000;
         Object keyLabel = nearby != null ? nearby.getTranslatedKeyMessage() : Txt.literal("K");
         return notice("starting", keyLabel);
     }
 
-    private void finishRefresh(boolean authoritativeEmpty) {
+    private void finishRefresh(String result) {
+        boolean authoritative = "complete".equals(result) || "emptyList".equals(result);
+        boolean restricted = "ownOnly".equals(result) || "limited".equals(result);
+        if (authoritative) {
+            refreshPending = false;
+            // Server gave the full list: prune deleted server regions from manual cache, keep manual "#" boxes.
+            Iterator<Map.Entry<String, Region>> it = regions.entrySet().iterator();
+            while (it.hasNext()) {
+                Map.Entry<String, Region> entry = it.next();
+                Region existing = entry.getValue();
+                if ("#".equals(existing.name())) continue;
+                Region fresh = survey.regions().get(entry.getKey());
+                if (fresh != null) {
+                    entry.setValue(fresh);
+                } else {
+                    it.remove();
+                }
+            }
+            persist();
+            return;
+        }
+        if (restricted) {
+            refreshPending = false;
+            // Restricted list omits other players' regions; keep manual entries and merge missing ones into survey.
+            for (Map.Entry<String, Region> entry : regions.entrySet()) {
+                Region fresh = survey.regions().get(entry.getKey());
+                if (fresh != null) {
+                    entry.setValue(fresh);
+                } else {
+                    survey.regions().put(entry.getKey(), entry.getValue());
+                }
+            }
+            persist();
+            return;
+        }
         if (!refreshPending) return;
         refreshPending = false;
-        if (!survey.regions().isEmpty() || authoritativeEmpty) {
+        if (!survey.regions().isEmpty()) {
+            for (Map.Entry<String, Region> entry : regions.entrySet()) {
+                Region fresh = survey.regions().get(entry.getKey());
+                if (fresh != null) entry.setValue(fresh);
+            }
             persist();
             return;
         }
@@ -337,7 +508,7 @@ public final class RegionController {
         if (reportDue && !survey.running()) {
             reportDue = false;
             String res = survey.result();
-            finishRefresh("emptyList".equals(res));
+            finishRefresh(res);
             persist();
             notice(res, survey.regions().size());
         } else if (survey.running() && now >= nextProgress) {
@@ -356,6 +527,8 @@ public final class RegionController {
         if (!name.isEmpty() && !name.matches("[\\p{L}\\p{N}_.,'+/\\-]{1,100}")) return notice("invalid");
         nextRequest = now + 1500;
         String command = name.isEmpty() ? "rg info" : "rg info " + name;
+        if (name.isEmpty()) captureRequestPos(client);
+        else hasRequestPos = false;
         reply.command(command, now);
         sending = true;
         try {
@@ -370,7 +543,9 @@ public final class RegionController {
         Minecraft client = Minecraft.getInstance();
         syncWorld(client);
         String key = region.name().toLowerCase(Locale.ROOT);
-        if (all) survey.regions().put(key, region);
+        if (all || (!survey.regions().isEmpty() && !"#".equals(region.name()))) {
+            survey.regions().put(key, region);
+        }
         putManual(region);
         visible = true;
         refreshPending = false;
@@ -392,7 +567,7 @@ public final class RegionController {
         if (!visible && survey.running()) {
             survey.stop("paused");
             reportDue = false;
-            finishRefresh(false);
+            finishRefresh("paused");
             persist();
             return notice("paused");
         }
@@ -453,7 +628,8 @@ public final class RegionController {
         syncWorld(Minecraft.getInstance());
         String id = rawId.toLowerCase(Locale.ROOT);
         boolean found = regions.remove(id) != null;
-        if (all) found |= survey.regions().remove(id) != null;
+        found |= survey.regions().remove(id) != null;
+        if (id.equalsIgnoreCase(pendingAutoInfo)) pendingAutoInfo = null;
         if (found) persist();
         return notice(found ? "removed" : "unknown", id);
     }

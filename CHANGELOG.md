@@ -1,5 +1,10 @@
 # WorldGuard: Region Borders
 
+## 1.3.2
+
+- **EN** Fixed live updates, removals and cache sync for changed or deleted regions. Removing a region (`/rg remove`/`/rg delete`), querying a missing region (`/rg info <id>`), or pressing **U** where a cuboid was removed now clears the stale outline immediately from memory and disk. Creating or redefining a region (`/rg claim`, `/rg define`, `/rg redefine`) automatically fetches its fresh bounds. Manual and nearby caches now stay in sync, `/wgb refresh` prunes deleted server regions instead of re-importing stale manual entries, and missing regions during a survey are skipped without aborting the pass.
+- **RU** Улучшена работа с обновлением и удалением приватов и синхронизация кэша. Удаление региона (`/rg remove`/`/rg delete`), запрос пропавшего привата (`/rg info <имя>`) или нажатие **U** на месте удалённого кубоида сразу убирают устаревшую рамку из памяти и с диска. Создание и переприват (`/rg claim`, `/rg define`, `/rg redefine`) автоматически подтягивают новые границы. Ручной список и кэш **K** теперь синхронизируются между собой, `/wgb refresh` вычищает удалённые серверные приваты, а удалённый во время обхода приват пропускается без обрыва загрузки.
+
 ## 1.3.1
 
 - **EN** Saved regions now persist on disk per server (or singleplayer world) and dimension under `config/regionlens/worlds/`. Manual selections, nearby survey results, active mode and visibility reload automatically when you rejoin, restart Minecraft, respawn or return from another dimension. Use `/wgb clear` to wipe saved borders for the current world.

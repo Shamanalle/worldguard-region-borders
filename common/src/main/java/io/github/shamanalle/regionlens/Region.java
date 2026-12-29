@@ -25,4 +25,7 @@ public record Region(String name, boolean approximate, int minX, int minY, int m
     public double east() { return maxX + 1.0; }
     public double top() { return maxY + 1.0; }
     public double south() { return maxZ + 1.0; }
+    public boolean contains(int x, int y, int z) {
+        return x >= minX && x <= maxX && y >= minY && y <= maxY && z >= minZ && z <= maxZ;
+    }
 }

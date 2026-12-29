@@ -115,4 +115,21 @@ class RegionSurveyTest {
         var cross = Region.of("large", false, -10000, 0, -10000, 10000, 1, 10000);
         assertTrue(window.intersects(cross, (x, z) -> x == 0 && z == 0));
     }
+
+    @Test void skipsDeletedRegionDuringSurveyWithoutInterrupting() {
+        begin();
+        scan.receive(TITLE + "1. deleted_midway [Info]\n2. alive [Info]\nPage 1 of 1", 100);
+        assertEquals("rg info deleted_midway", scan.next(2000));
+        assertTrue(scan.receive("No region could be found with the name of 'deleted_midway'.", 2100));
+        assertEquals("deleted_midway", scan.pollMissing());
+        assertNull(scan.pollMissing());
+        assertEquals("rg info alive", scan.next(4000));
+        assertTrue(scan.receive("Region: alive" + INFO, 4100));
+        assertEquals("alive", scan.lastUpdated().name());
+        assertNull(scan.next(4200));
+        assertEquals("complete", scan.result());
+        assertEquals(1, scan.regions().size());
+        assertFalse(scan.regions().containsKey("deleted_midway"));
+        assertTrue(scan.regions().containsKey("alive"));
+    }
 }

@@ -20,9 +20,9 @@
 | --- | --- |
 | ![Nearby](docs/images/nearby.png) | ![Settings](docs/images/settings-ru.png) |
 
-**В 1.3.1** сохранённые регионы не пропадают после перезахода, перезапуска игры или смены измерения — они кэшируются отдельно для каждого сервера (или одиночного мира) и измерения.
+**В 1.3.2** границы автоматически обновляются при создании и перепривате (`/rg claim`, `/rg define`, `/rg redefine`), мгновенно исчезают при удалении (`/rg remove`/`delete`) и очистке устаревших записей через `/wgb refresh`, а ручной список и кэш **K** синхронизируются между собой.
 
-[Скачать универсальный JAR для 26.x](https://github.com/Shamanalle/worldguard-region-borders/releases/download/v1.3.1/worldguard-region-borders-fabric-1.3.1%2Bmc26.x.jar) · Для других версий выберите файл в таблице ниже.
+[Скачать универсальный JAR для 26.x](https://github.com/Shamanalle/worldguard-region-borders/releases/download/v1.3.2/worldguard-region-borders-fabric-1.3.2%2Bmc26.x.jar) · Для других версий выберите файл в таблице ниже.
 
 ## Установка
 
@@ -71,20 +71,20 @@
 
 | Minecraft Java | Java | Fabric / Quilt | NeoForge | Forge |
 | --- | --- | --- | --- | --- |
-| 26.1 – 26.4.1 | 25 | `fabric-1.3.1+mc26.x.jar` | `neoforge-1.3.1+mc26.x.jar` | `forge-1.3.1+mc26.x.jar` |
-| 1.21.11 | 21 | `fabric-1.3.1+mc1.21.11.jar` | `neoforge-1.3.1+mc1.21.11.jar` | `forge-1.3.1+mc1.21.11.jar` |
-| 1.21.9 – 1.21.10 | 21 | `fabric-1.3.1+mc1.21.9-1.21.10.jar` | `neoforge-1.3.1+mc1.21.9-1.21.10.jar` | `forge-1.3.1+mc1.21.9-1.21.10.jar` |
-| 1.21.6 – 1.21.8 | 21 | `fabric-1.3.1+mc1.21.6-1.21.8.jar` | `neoforge-1.3.1+mc1.21.6-1.21.8.jar` | `forge-1.3.1+mc1.21.6-1.21.8.jar` |
-| 1.21.2 – 1.21.5 | 21 | `fabric-1.3.1+mc1.21.2-1.21.5.jar` | `neoforge-1.3.1+mc1.21.2-1.21.5.jar` | `forge-1.3.1+mc1.21.3-1.21.5.jar` (1.21.3–1.21.5) |
-| 1.21 – 1.21.1 | 21 | `fabric-1.3.1+mc1.21-1.21.1.jar` | `neoforge-1.3.1+mc1.21-1.21.1.jar` | `forge-1.3.1+mc1.21-1.21.1.jar` |
-| 1.20.5 – 1.20.6 | 21 | `fabric-1.3.1+mc1.20.5-1.20.6.jar` | `neoforge-1.3.1+mc1.20.5-1.20.6.jar` | `forge-1.3.1+mc1.20.6.jar` (1.20.6) |
-| 1.20.2 – 1.20.4 | 17 | `fabric-1.3.1+mc1.20.2-1.20.4.jar` | `neoforge-1.3.1+mc1.20.4.jar` · `mc1.20.2-1.20.3.jar` | `forge-1.3.1+mc1.20.2-1.20.4.jar` |
-| 1.20 – 1.20.1 | 17 | `fabric-1.3.1+mc1.20.1.jar` | Использует Forge `mc1.20.1.jar` | `forge-1.3.1+mc1.20.1.jar` |
-| 1.19.4 | 17 | `fabric-1.3.1+mc1.19.4.jar` | — | `forge-1.3.1+mc1.19.4.jar` |
-| 1.19 – 1.19.2 | 17 | `fabric-1.3.1+mc1.19.2.jar` | — | `forge-1.3.1+mc1.19.2.jar` (1.19.2) |
-| 1.18.2 | 17 | `fabric-1.3.1+mc1.18.2.jar` | — | `forge-1.3.1+mc1.18.2.jar` |
-| 1.17.1 | 16 | `fabric-1.3.1+mc1.17.1.jar` | — | `forge-1.3.1+mc1.17.1.jar` |
-| 1.16.5 | 8 | `fabric-1.3.1+mc1.16.5.jar` | — | `forge-1.3.1+mc1.16.5.jar` |
+| 26.1 – 26.4.1 | 25 | `fabric-1.3.2+mc26.x.jar` | `neoforge-1.3.2+mc26.x.jar` | `forge-1.3.2+mc26.x.jar` |
+| 1.21.11 | 21 | `fabric-1.3.2+mc1.21.11.jar` | `neoforge-1.3.2+mc1.21.11.jar` | `forge-1.3.2+mc1.21.11.jar` |
+| 1.21.9 – 1.21.10 | 21 | `fabric-1.3.2+mc1.21.9-1.21.10.jar` | `neoforge-1.3.2+mc1.21.9-1.21.10.jar` | `forge-1.3.2+mc1.21.9-1.21.10.jar` |
+| 1.21.6 – 1.21.8 | 21 | `fabric-1.3.2+mc1.21.6-1.21.8.jar` | `neoforge-1.3.2+mc1.21.6-1.21.8.jar` | `forge-1.3.2+mc1.21.6-1.21.8.jar` |
+| 1.21.2 – 1.21.5 | 21 | `fabric-1.3.2+mc1.21.2-1.21.5.jar` | `neoforge-1.3.2+mc1.21.2-1.21.5.jar` | `forge-1.3.2+mc1.21.3-1.21.5.jar` (1.21.3–1.21.5) |
+| 1.21 – 1.21.1 | 21 | `fabric-1.3.2+mc1.21-1.21.1.jar` | `neoforge-1.3.2+mc1.21-1.21.1.jar` | `forge-1.3.2+mc1.21-1.21.1.jar` |
+| 1.20.5 – 1.20.6 | 21 | `fabric-1.3.2+mc1.20.5-1.20.6.jar` | `neoforge-1.3.2+mc1.20.5-1.20.6.jar` | `forge-1.3.2+mc1.20.6.jar` (1.20.6) |
+| 1.20.2 – 1.20.4 | 17 | `fabric-1.3.2+mc1.20.2-1.20.4.jar` | `neoforge-1.3.2+mc1.20.4.jar` · `mc1.20.2-1.20.3.jar` | `forge-1.3.2+mc1.20.2-1.20.4.jar` |
+| 1.20 – 1.20.1 | 17 | `fabric-1.3.2+mc1.20.1.jar` | Использует Forge `mc1.20.1.jar` | `forge-1.3.2+mc1.20.1.jar` |
+| 1.19.4 | 17 | `fabric-1.3.2+mc1.19.4.jar` | — | `forge-1.3.2+mc1.19.4.jar` |
+| 1.19 – 1.19.2 | 17 | `fabric-1.3.2+mc1.19.2.jar` | — | `forge-1.3.2+mc1.19.2.jar` (1.19.2) |
+| 1.18.2 | 17 | `fabric-1.3.2+mc1.18.2.jar` | — | `forge-1.3.2+mc1.18.2.jar` |
+| 1.17.1 | 16 | `fabric-1.3.2+mc1.17.1.jar` | — | `forge-1.3.2+mc1.17.1.jar` |
+| 1.16.5 | 8 | `fabric-1.3.2+mc1.16.5.jar` | — | `forge-1.3.2+mc1.16.5.jar` |
 
 Все файлы релизов имеют префикс `worldguard-region-borders-`.
 

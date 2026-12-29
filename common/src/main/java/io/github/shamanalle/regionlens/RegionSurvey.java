@@ -41,6 +41,8 @@ public final class RegionSurvey {
     private long sentAt, lastRow, nextSend;
     private String result;
     private int revision;
+    private Region lastUpdated;
+    private String lastMissing;
 
     public Map<String, Region> regions() { return known; }
     public boolean running() { return running; }
@@ -49,6 +51,12 @@ public final class RegionSurvey {
     public int page() { return page; }
     public int pages() { return pages; }
     public int revision() { return revision; }
+    public Region lastUpdated() { return lastUpdated; }
+    public String pollMissing() {
+        String missing = lastMissing;
+        lastMissing = null;
+        return missing;
+    }
 
     public void restore(Collection<Region> saved) {
         clear();
@@ -76,6 +84,7 @@ public final class RegionSurvey {
     public void stop(String reason) {
         running = listing = false;
         expected = null;
+        lastMissing = null;
         pending.clear();
         seen.clear();
         parser.reset();
@@ -163,9 +172,17 @@ public final class RegionSurvey {
                 expected = null;
                 return true;
             }
+            if (WorldGuardReply.isNotFound(plain, expected)) {
+                known.remove(expected.toLowerCase(Locale.ROOT));
+                lastMissing = expected;
+                parser.reset();
+                expected = null;
+                return true;
+            }
             var match = parser.accept(plain, now);
             if (match.isPresent() && expected.equalsIgnoreCase(match.get().name())) {
                 known.put(expected.toLowerCase(Locale.ROOT), match.get());
+                lastUpdated = match.get();
                 revision++;
                 expected = null;
                 return true;
